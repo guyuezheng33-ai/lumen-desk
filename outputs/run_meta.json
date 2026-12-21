@@ -4,8 +4,11 @@
   "live": false,
   "cache": "off",
   "runs": 5,
-  "decisions": 720,
-  "tickets": 48,
+  "holdout": true,
+  "tickets_used": 36,
+  "holdout_tickets": 12,
+  "decisions": 540,
+  "tickets": 36,
   "price_in": 3.0,
   "price_out": 15.0,
   "reviewer": {
@@ -17,9 +20,9 @@
     },
     "meko_gate": {
       "policy": "sim-gate-v1",
-      "total": 32,
-      "approved": 29,
-      "rejected": 3
+      "total": 26,
+      "approved": 24,
+      "rejected": 2
     },
     "meko_auto": null
   },
@@ -36,26 +39,26 @@
       "used_in_decisions": 0
     },
     "meko_gate": {
-      "total": 32,
+      "total": 26,
       "by_status": {
-        "approved": 29,
-        "proposed": 3,
+        "approved": 24,
+        "proposed": 2,
         "revoked": 0
       },
-      "debt_ratio": 0.0938,
+      "debt_ratio": 0.0769,
       "auto_approved": 0,
-      "used_in_decisions": 196
+      "used_in_decisions": 146
     },
     "meko_auto": {
-      "total": 32,
+      "total": 26,
       "by_status": {
-        "approved": 32,
+        "approved": 26,
         "proposed": 0,
         "revoked": 0
       },
       "debt_ratio": 0.0,
-      "auto_approved": 32,
-      "used_in_decisions": 196
+      "auto_approved": 26,
+      "used_in_decisions": 146
     }
   }
 }

@@ -1,0 +1,50 @@
+name: pages
+
+# 把 web/ 发到 GitHub Pages。desk.html 会同时落成 index.html，
+# 所以站点首页就是工作台本身（不是跳转页）。MOCK 横幅与页脚声明都在 HTML 里，
+# 部署不会改写它们。
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble static site
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp web/desk.html _site/index.html
+          cp web/desk.html _site/desk.html
+          cp web/appendix.html _site/appendix.html
+          touch _site/.nojekyll
+          echo "site files:"; ls -la _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

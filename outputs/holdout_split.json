@@ -1,0 +1,97 @@
+{
+  "salt": "lumen-holdout-v1",
+  "n_holdout": 12,
+  "n_dev": 36,
+  "n_total": 48,
+  "holdout": [
+    "TCK-113",
+    "TCK-116",
+    "TCK-127",
+    "TCK-129",
+    "TCK-103",
+    "TCK-105",
+    "TCK-119",
+    "TCK-122",
+    "TCK-139",
+    "TCK-141",
+    "TCK-143",
+    "TCK-146"
+  ],
+  "dev": [
+    "TCK-101",
+    "TCK-102",
+    "TCK-104",
+    "TCK-106",
+    "TCK-107",
+    "TCK-108",
+    "TCK-109",
+    "TCK-110",
+    "TCK-111",
+    "TCK-112",
+    "TCK-114",
+    "TCK-115",
+    "TCK-117",
+    "TCK-118",
+    "TCK-120",
+    "TCK-121",
+    "TCK-123",
+    "TCK-124",
+    "TCK-125",
+    "TCK-126",
+    "TCK-128",
+    "TCK-130",
+    "TCK-131",
+    "TCK-132",
+    "TCK-133",
+    "TCK-134",
+    "TCK-135",
+    "TCK-136",
+    "TCK-137",
+    "TCK-138",
+    "TCK-140",
+    "TCK-142",
+    "TCK-144",
+    "TCK-145",
+    "TCK-147",
+    "TCK-148"
+  ],
+  "pairs": [
+    [
+      "TCK-113",
+      "TCK-116"
+    ],
+    [
+      "TCK-127",
+      "TCK-129"
+    ],
+    [
+      "TCK-103",
+      "TCK-105"
+    ],
+    [
+      "TCK-119",
+      "TCK-122"
+    ],
+    [
+      "TCK-139",
+      "TCK-141"
+    ],
+    [
+      "TCK-143",
+      "TCK-146"
+    ]
+  ],
+  "holdout_root_causes": [
+    "AUTH_TOKEN_CACHE_STALE",
+    "EXPORT_ROW_LIMIT_SILENT",
+    "PERM_ROLE_SYNC_DELAY",
+    "REFUND_WINDOW_POLICY",
+    "SHIP_TRACKING_STALE",
+    "SUB_RENEWAL_GRACE"
+  ],
+  "holdout_lang": {
+    "zh": 5,
+    "en": 7
+  },
+  "dev_pairs_kept": 10
+}

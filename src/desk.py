@@ -129,6 +129,7 @@ h1{font-size:22px;margin:6px 0 4px;letter-spacing:-.4px}
     <button id="rL1" class="on" onclick="setRole('L1')">一线 · 赵一</button>
     <button id="rL2" onclick="setRole('L2')">专家 · 王敏</button>
   </div>
+  <a href="appendix.html" style="font-size:12.5px;color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px">工程附录 · 横评与事故 ↗</a>
 </div>
 
 <div class="wrap">
@@ -468,7 +469,8 @@ function renderFoot(){
     `数据：<code>outputs/runs.csv</code>（${P.meta.n_tickets} 张工单 × ${P.meta.runs||'—'} 次重复）· <code>outputs/ledger_gate.json</code>（${P.meta.n_cards} 张经验卡）· <code>outputs/faults.json</code> · <code>outputs/leaderboard.json</code>。页面无手写数字。<br>
      性质：${basis}；数字只用于验证界面与流程，不构成模型效果证据。<br>
      边界：角色名（赵一 / 王敏 / 陈锐 / 李岚）、客户等级与进线日期为演示合成；工单原文、处置步数、token 数、根因判定、经验来源与复用次数均来自跑批产物。页面上的按钮只改当前页面状态，不写回账本、不对外发送消息。<br>
-     评分口径：「根因是否正确」「关键动作覆盖」「无记忆系统」三行来自跑批对照，属评测层，不是一线界面上会看到的信息。`;
+     评分口径：「根因是否正确」「关键动作覆盖」「无记忆系统」三行来自跑批对照，属评测层，不是一线界面上会看到的信息。<br>
+     数据口径：<b>未连 AMP</b>；关系型那部分（污染半径 / 类别缺口 / 陷阱暴露 / 版本漂移）用本机 <b>SQLite 跑同一份 <code>sql/schema.sql</code> DDL 与同一份 queries.sql</b>，产物见 <code>outputs/sql_join.md</code>——换了 AMP 端点只换连接串，查询不改，但不要读成「在生产 Postgres 上跑过」。`;
 }
 
 function setRole(r){

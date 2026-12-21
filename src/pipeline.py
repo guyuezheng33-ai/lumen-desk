@@ -31,7 +31,7 @@ def visible_ticket(ticket):
 
 class Pipeline:
     def __init__(self, meko, ledger, model, root_causes, all_knowledge_text="", approval="gate",
-                 reviewer=None):
+                 reviewer=None, allow_writes=True):
         self.meko = meko
         self.ledger = ledger
         self.model = model
@@ -41,6 +41,9 @@ class Pipeline:
         # reviewer 是"人"的位置：一个可调用对象，签名 (card, ticket, agree, second) -> (approve, note)。
         # 不传就没人批准，卡只能停在 proposed —— 审批不再是"两个模型说一致"就自动完成。
         self.reviewer = reviewer
+        # allow_writes=False 用于 holdout 评估：只读记忆、绝不写入。
+        # 否则被评估的工单会自己写一张卡、下次复用自己 —— 那就是自证，不是泛化。
+        self.allow_writes = allow_writes
         self.decision_seq = 0
 
     def _decision_id(self, ticket_id, repeat_idx):
@@ -197,7 +200,8 @@ class Pipeline:
         review_root = None
         review_agree = None
         approval_actor = "none"      # none | auto | human-reviewer
-        if arm == "meko_raw" and reused is None and sol["confidence"] >= 0.5:
+        if (arm == "meko_raw" and self.allow_writes and reused is None
+                and sol["confidence"] >= 0.5):
             # 对照组：直接写、直接生效、不查重、不复核。
             # 这条臂代表"接个向量库就上线"，所以它是显式的 auto 审批，
             # 账本里会记 mode=auto，能一眼看出这不是人批的。
@@ -217,7 +221,8 @@ class Pipeline:
             self.meko.memory_add(card.to_dict(), "resolver")
             steps += 1
             card_id = card.id
-        elif arm in ("meko_gate", "meko_auto") and reused is None and sol["confidence"] >= 0.5:
+        elif (arm in ("meko_gate", "meko_auto") and self.allow_writes
+              and reused is None and sol["confidence"] >= 0.5):
             existing = self.ledger.find(ticket["id"], sol["root_cause"])
             if existing is not None:
                 # 同一声明已存在（可能正被拒在待审），不重复写入，也不重复烧 memory_add 额度

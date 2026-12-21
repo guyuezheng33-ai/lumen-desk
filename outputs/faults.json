@@ -40,7 +40,7 @@
     "name": "重复写入",
     "injected": "同一条修复声明连续写 5 次",
     "expected": "Meko 层 5 条（官方 memory_add 不去重）；账本层只认 1 张卡",
-    "observed": "Meko 里 5 条重复；账本里找到同一张卡 mem_feb7a3fa；节省 memory_add 调用 4 次",
+    "observed": "Meko 里 5 条重复；账本里找到同一张卡 mem_abf807ab；节省 memory_add 调用 4 次",
     "passed": true,
     "cost": {
       "重复记忆条数": 5,

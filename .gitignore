@@ -22,3 +22,5 @@ outputs/.cache/
 # ---- 系统 ----
 .DS_Store
 Thumbs.db
+# Pages 本地预演产物
+_site/

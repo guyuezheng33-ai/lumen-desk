@@ -3,12 +3,13 @@
   "runs": 5,
   "model": "stub (deterministic, no API)",
   "dataset": {
-    "total": 48,
-    "first_time": 32,
-    "repeat": 16,
+    "total": 36,
+    "first_time": 26,
+    "repeat": 10,
     "traps": 8,
     "langs": "中英双语",
-    "channels": "chat / email / phone"
+    "channels": "chat / email / phone",
+    "split": "开发集 36 张（holdout 12 张留给 T3，不参与）"
   },
   "metrics": [
     {
@@ -57,12 +58,12 @@
       "contamination_radius": 0,
       "memory_debt_ratio": 0.0,
       "detail": {
-        "runs": 240,
-        "tokens_per_task": 5674.8,
-        "cost_usd": 4.3511,
-        "quality_0_2": 1.083,
-        "root_acc": 0.542,
-        "mean_steps": 7.83
+        "runs": 180,
+        "tokens_per_task": 4838.6,
+        "cost_usd": 2.8158,
+        "quality_0_2": 1.0,
+        "root_acc": 0.5,
+        "mean_steps": 8.22
       },
       "recovery_rate": null,
       "cost_ratio": 1.0,
@@ -79,84 +80,84 @@
       "contamination_radius": 0,
       "memory_debt_ratio": 0.0,
       "detail": {
-        "runs": 240,
-        "tokens_per_task": 566.5,
-        "cost_usd": 0.6039,
-        "quality_0_2": 1.208,
-        "root_acc": 0.604,
+        "runs": 180,
+        "tokens_per_task": 565.5,
+        "cost_usd": 0.4524,
+        "quality_0_2": 1.056,
+        "root_acc": 0.528,
         "mean_steps": 7
       },
       "recovery_rate": null,
-      "cost_ratio": 0.1,
+      "cost_ratio": 0.117,
       "cost_ci": [
-        0.091,
-        0.111
+        0.106,
+        0.13
       ]
     },
     {
       "system": "Raw memory（只看相似度）",
       "arm": "meko_raw",
-      "reuse_hit_rate": 0.95,
-      "false_reuse_rate": 0.245,
+      "reuse_hit_rate": 0.96,
+      "false_reuse_rate": 0.269,
       "contamination_radius": 4,
-      "memory_debt_ratio": 0.0417,
+      "memory_debt_ratio": 0.05,
       "detail": {
-        "runs": 240,
-        "tokens_per_task": 817.0,
-        "cost_usd": 0.791,
-        "quality_0_2": 1.542,
-        "root_acc": 0.771,
-        "mean_steps": 4.4
+        "runs": 180,
+        "tokens_per_task": 812.6,
+        "cost_usd": 0.5905,
+        "quality_0_2": 1.5,
+        "root_acc": 0.75,
+        "mean_steps": 4.44
       },
       "recovery_rate": 0.0,
-      "cost_ratio": 0.144,
+      "cost_ratio": 0.168,
       "cost_ci": [
-        0.131,
-        0.159
+        0.153,
+        0.187
       ]
     },
     {
       "system": "Memory Ledger（自动批准）",
       "arm": "meko_auto",
-      "reuse_hit_rate": 0.875,
-      "false_reuse_rate": 0.173,
+      "reuse_hit_rate": 0.86,
+      "false_reuse_rate": 0.233,
       "contamination_radius": 4,
-      "memory_debt_ratio": 0.0312,
+      "memory_debt_ratio": 0.0385,
       "detail": {
-        "runs": 240,
-        "tokens_per_task": 832.5,
-        "cost_usd": 0.816,
-        "quality_0_2": 1.625,
-        "root_acc": 0.812,
-        "mean_steps": 4.83
+        "runs": 180,
+        "tokens_per_task": 830.7,
+        "cost_usd": 0.6119,
+        "quality_0_2": 1.556,
+        "root_acc": 0.778,
+        "mean_steps": 4.88
       },
       "recovery_rate": 0.0,
-      "cost_ratio": 0.147,
+      "cost_ratio": 0.172,
       "cost_ci": [
-        0.134,
-        0.162
+        0.156,
+        0.19
       ]
     },
     {
       "system": "Memory Ledger（审批闸门）",
       "arm": "meko_gate",
-      "reuse_hit_rate": 0.875,
-      "false_reuse_rate": 0.173,
+      "reuse_hit_rate": 0.86,
+      "false_reuse_rate": 0.233,
       "contamination_radius": 4,
-      "memory_debt_ratio": 0.125,
+      "memory_debt_ratio": 0.1154,
       "detail": {
-        "runs": 240,
-        "tokens_per_task": 832.5,
-        "cost_usd": 0.816,
-        "quality_0_2": 1.625,
-        "root_acc": 0.812,
-        "mean_steps": 4.83
+        "runs": 180,
+        "tokens_per_task": 830.7,
+        "cost_usd": 0.6119,
+        "quality_0_2": 1.556,
+        "root_acc": 0.778,
+        "mean_steps": 4.88
       },
       "recovery_rate": 0.0,
-      "cost_ratio": 0.147,
+      "cost_ratio": 0.172,
       "cost_ci": [
-        0.134,
-        0.162
+        0.156,
+        0.19
       ]
     }
   ]

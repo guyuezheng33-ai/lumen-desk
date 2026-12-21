@@ -218,8 +218,10 @@ def build_payload():
            / max(1, len(gate_rows)))
     fcr_base = (sum(1 for r in base_rows if r["root_correct"] == "1" and r["escalated"] == "0")
                 / max(1, len(base_rows)))
-    tok_med = statistics.median(float(r["tokens_total"]) for r in gate_rows)
-    tok_base = statistics.median(float(r["tokens_total"]) for r in base_rows)
+    # 与 README / metrics 的 headline 同口径：按决策取平均（不是中位数），
+    # 否则页面上会出现第二个 ratio（中位数 6,144/824≈7.5×），和 5.82× 打架。
+    tok_mean = sum(float(r["tokens_total"]) for r in gate_rows) / max(1, len(gate_rows))
+    tok_base = sum(float(r["tokens_total"]) for r in base_rows) / max(1, len(base_rows))
     rep_rows = [r for r in gate_rows if r["is_repeat"] == "True"]
     reuse_rate = sum(1 for r in rep_rows if r["reused_memory"]) / max(1, len(rep_rows))
     false_reuse = (sum(1 for r in rep_rows if r["reused_memory"] and r["root_correct"] != "1")
@@ -229,8 +231,8 @@ def build_payload():
     payload = {
         "kpi": [
             {"v": f"{fcr*100:.0f}%", "l": "一次解决率", "s": f"根因判定正确且未升级人工；无记忆系统是 {fcr_base*100:.0f}%", "c": "good"},
-            {"v": f"{tok_base/tok_med:.1f}×", "l": "每单 token 省下的倍数",
-             "s": f"每单 {tok_med:,.0f} tokens，无记忆系统要 {tok_base:,.0f}", "c": "good"},
+            {"v": f"{tok_base/tok_mean:.2f}×", "l": "每单 token 省下的倍数（按决策平均）",
+             "s": f"每单 {tok_mean:,.0f} tokens，无记忆系统要 {tok_base:,.0f}", "c": "good"},
             {"v": f"{reuse_rate*100:.0f}%", "l": "重复进线被经验接住",
              "s": f"接住之后误用旧经验的比率 {false_reuse*100:.1f}%", "c": "good"},
             {"v": f"{learn_from_expert}/{len(total_rep)}", "l": "重复单直接由「专家经验」解决",

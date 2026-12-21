@@ -9,32 +9,32 @@
       ],
       "rows": [
         [
-          "mem_325d25e4",
+          "mem_0a250693",
+          "INV_TAX_ID_MISSING",
+          "approved",
+          9
+        ],
+        [
+          "mem_1d092ab2",
+          "INV_ROUNDING_DRIFT",
+          "approved",
+          9
+        ],
+        [
+          "mem_6d2ea9b0",
+          "SUB_SEAT_PRORATION",
+          "approved",
+          9
+        ],
+        [
+          "mem_7cc7507f",
+          "AUTH_PASSWORD_RESET_LOOP",
+          "approved",
+          9
+        ],
+        [
+          "mem_b037f6ac",
           "REFUND_WINDOW_POLICY",
-          "approved",
-          19
-        ],
-        [
-          "mem_056501dc",
-          "EXPORT_ROW_LIMIT_SILENT",
-          "approved",
-          9
-        ],
-        [
-          "mem_0d152c62",
-          "SHIP_WRONG_WAREHOUSE",
-          "approved",
-          9
-        ],
-        [
-          "mem_14527169",
-          "PERM_SCOPE_ESCALATION",
-          "approved",
-          9
-        ],
-        [
-          "mem_1d64b0e6",
-          "PAY_DUPLICATE_CHARGE",
           "approved",
           9
         ]
@@ -51,13 +51,13 @@
         [
           "subscription",
           6,
-          4,
+          3,
           0
         ],
         [
           "shipping",
           6,
-          4,
+          3,
           0
         ],
         [
@@ -69,7 +69,7 @@
         [
           "permission",
           6,
-          4,
+          3,
           0
         ],
         [
@@ -81,7 +81,7 @@
         [
           "login",
           6,
-          5,
+          3,
           0
         ],
         [
@@ -108,7 +108,7 @@
         [
           0,
           40,
-          162
+          112
         ],
         [
           1,
@@ -124,12 +124,12 @@
       ],
       "rows": [
         [
-          196,
+          146,
           0
         ]
       ]
     }
   },
-  "max_radius": 19,
+  "max_radius": 9,
   "mismatch": []
 }

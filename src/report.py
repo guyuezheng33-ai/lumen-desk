@@ -113,8 +113,8 @@ def build_metrics(rows, meta):
              ["记忆负债率"] + [_led_val(a, "debt_ratio") for a in ("baseline", "meko_gate", "meko_auto")],
              ["auto 批准的卡片数"] + [_led_val(a, "auto_approved") for a in ("baseline", "meko_gate", "meko_auto")]]))
         lines.append("")
-        lines.append("> 账本终态取自实验结束那一刻。紧随其后的 `audit_report.md` 会做一次冲销演示"
-                     "（再冲销 1 张卡），所以 `outputs/leaderboard.md` 里闸门臂的负债率是 12.5%（4/32）；"
+        lines.append("> 账本终态取自实验结束那一刻。紧随其后的 `audit_report.md` 会再做一次冲销演示，"
+                     "因此 `outputs/leaderboard.md` 里闸门臂的负债率会略高于上表；"
                      "两个数都对，只是取的时刻不同，这里写明以免被当成前后矛盾。")
 
     if meta.get("reviewer"):

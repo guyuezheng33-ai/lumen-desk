@@ -57,11 +57,14 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_page(viewport={"width": 1440, "height": 980})
     errs = []
+    cerrs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.on("console", lambda m: cerrs.append(m.text) if m.type == "error" else None)
     pg.goto(URL)
     pg.wait_for_timeout(500)
 
     ck("无 JS 运行时错误", not errs, "; ".join(errs[:3]))
+    ck("控制台无 error 级日志", not cerrs, "; ".join(cerrs[:3]))
     ck("KPI 四张", pg.locator(".kpi").count() == 4, str(pg.locator(".kpi").count()))
 
     # 首屏必须诚实标注数据来源：非实测就必须出现 MOCK
@@ -78,6 +81,10 @@ with sync_playwright() as p:
         ck("横幅标注 MOCK/未实测", "MOCK" in badge and "未实测" in badge, badge[:80])
     ck(f"收件箱 {len(TICKETS)} 张", pg.locator(".item").count() == len(TICKETS),
        str(pg.locator(".item").count()))
+
+    foot = pg.inner_text("#foot")
+    ck("页脚保留「未连 AMP + SQLite 跑同一份 DDL」声明",
+       "未连 AMP" in foot and "SQLite" in foot and "DDL" in foot, foot[-120:])
 
     thead = pg.inner_text("#thead")
     sel = next((tid for tid in BY_ID if tid in thead), None)
@@ -160,11 +167,17 @@ with sync_playwright() as p:
 
     # 移动端宽度
     pg2 = b.new_page(viewport={"width": 420, "height": 900})
+    m_errs = []
+    pg2.on("pageerror", lambda e: m_errs.append(str(e)))
+    pg2.on("console", lambda m: m_errs.append(m.text) if m.type == "error" else None)
     pg2.goto(URL)
     pg2.wait_for_timeout(400)
+    ck("窄屏无 JS 运行时错误", not m_errs, "; ".join(m_errs[:3]))
     ck("窄屏不横向溢出", pg2.evaluate("() => document.documentElement.scrollWidth <= 430"),
        str(pg2.evaluate("() => document.documentElement.scrollWidth")))
-    pg2.screenshot(path=os.path.join(SHOT, "06-mobile.png"))
+    ck("窄屏底部声明仍在", "未连 AMP" in pg2.inner_text("#foot"),
+       pg2.inner_text("#foot")[-80:])
+    pg2.screenshot(path=os.path.join(SHOT, "06-mobile.png"), full_page=True)
     b.close()
 
 bad = [c for c in checks if not c["ok"]]

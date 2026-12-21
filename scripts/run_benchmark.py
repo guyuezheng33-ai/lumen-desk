@@ -15,6 +15,7 @@ sys.path.insert(0, ROOT)
 
 from src.llm import build_llm          # noqa: E402
 from src import benchmark              # noqa: E402
+from src import holdout                # noqa: E402
 from src import site                   # noqa: E402
 
 
@@ -36,10 +37,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=5)
     ap.add_argument("--llm", default="stub", choices=["stub", "dual"])
+    ap.add_argument("--holdout", default="on", choices=["on", "off"],
+                    help="on（默认）=排行榜在 36 张开发集上比，holdout 留给 T3；off=全 48 张")
     args = ap.parse_args()
 
     payload, rc, kb, corpus = load()
     tickets = payload["tickets"]
+    split_note = "全 48 张（未划分）"
+    if args.holdout == "on":
+        tickets, _locked, m = holdout.split(tickets)
+        split_note = f"开发集 {m['n_dev']} 张（holdout {m['n_holdout']} 张留给 T3，不参与）"
     model_name = "stub (deterministic, no API)"
     model = build_llm(args.llm, os.path.join(ROOT, "data", "root_causes.json"))
 
@@ -62,6 +69,7 @@ def main():
             "traps": sum(1 for t in tickets if t["is_trap"]),
             "langs": "中英双语",
             "channels": "chat / email / phone",
+            "split": split_note,
         }
     data = {
         "benchmark": "MemoryBench-CS",

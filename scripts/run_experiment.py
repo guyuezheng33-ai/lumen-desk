@@ -32,6 +32,7 @@ from src.llm import build_llm                          # noqa: E402
 from src.pipeline import Pipeline                      # noqa: E402
 from src.review import SimulatedReviewer                # noqa: E402
 from src import config                                 # noqa: E402
+from src import holdout                                # noqa: E402
 from src import report                                 # noqa: E402
 
 # .env 先加载（不覆盖已有环境变量），否则 `cp .env.example .env` 等于白做
@@ -108,10 +109,20 @@ def main():
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--cache", default="off", choices=["on", "off"],
                     help="off（默认）=关闭磁盘缓存，保证每次重复都是独立调用；on=允许缓存并单列 cache_hits")
+    ap.add_argument("--holdout", default="on", choices=["on", "off"],
+                    help="on（默认）=只跑 36 张开发集，12 张 holdout 留给 T3；"
+                         "off=全 48 张都学都测（会污染 holdout，只用于对照）")
     args = ap.parse_args()
     use_cache = args.cache == "on"
 
     tickets, rc, kb_dir, corpus = load_data()
+    split_meta = None
+    if args.holdout == "on":
+        # holdout 协议：主实验只在开发集上学与测，12 张锁起来。
+        # 这样 ledger_gate.json / ledger_auto.json 里不会出现任何 holdout 工单的卡，
+        # T3 的"没见过"才是真的没见过。
+        tickets, holdout_tickets, split_meta = holdout.split(tickets)
+        holdout.write_meta(ROOT, split_meta)
     tickets_by_id = {t["id"]: t for t in tickets}
     os.makedirs(os.path.join(ROOT, "outputs"), exist_ok=True)
 
@@ -140,6 +151,9 @@ def main():
 
     # ---- 报告 ----
     meta = {"mode": args.mode, "runs": args.runs,
+            "holdout": (args.holdout == "on"),
+            "tickets_used": len(tickets),
+            "holdout_tickets": (split_meta["n_holdout"] if split_meta else 0),
             "model": ("stub（live=false，桩模型；数字仅用于结构验证）" if args.llm == "stub"
                       else "dual（live=true，双家族真实模型）"),
             "llm": args.llm, "llm_live": args.llm != "stub",
@@ -155,6 +169,8 @@ def main():
     with open(os.path.join(ROOT, "outputs", "run_meta.json"), "w", encoding="utf-8") as f:
         json.dump({"mode": args.mode, "llm": args.llm, "live": meta["llm_live"],
                    "cache": meta["cache"], "runs": args.runs,
+                   "holdout": meta["holdout"], "tickets_used": meta["tickets_used"],
+                   "holdout_tickets": meta["holdout_tickets"],
                    "decisions": len(all_rows), "tickets": len(tickets),
                    "price_in": PRICE_IN, "price_out": PRICE_OUT,
                    "reviewer": meta["reviewer"],
@@ -175,7 +191,8 @@ def main():
 
     # ---- 控制台摘要 ----
     print(f"mode={args.mode} llm={args.llm} cache={args.cache} runs={args.runs} "
-          f"tickets={len(tickets)} decisions={len(all_rows)}")
+          f"tickets={len(tickets)} (holdout={meta['holdout']}, "
+          f"locked={meta['holdout_tickets']}) decisions={len(all_rows)}")
     if args.llm == "stub":
         print("  [注意] llm=stub → live=false，下列数字是结构验证，不是模型成绩")
     for s in sums:

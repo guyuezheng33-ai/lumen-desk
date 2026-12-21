@@ -15,17 +15,17 @@
 
 | 指标 | 值 |
 |---|---|
-| 记忆总数 | 32 |
-| 其中根因错误 | 3 |
+| 记忆总数 | 26 |
+| 其中根因错误 | 2 |
 | 已批准的错误记忆 | 1 |
-| 记忆负债率 | 0.0938 |
+| 记忆负债率 | 0.0769 |
 
-冲销对象：`mem_f7f31013`（工单 TCK-112，声称根因 PAY_CURRENCY_MISMATCH，真实根因 PAY_DUPLICATE_CHARGE）
+冲销对象：`mem_edd53ea1`（工单 TCK-112，声称根因 PAY_CURRENCY_MISMATCH，真实根因 PAY_DUPLICATE_CHARGE）
 
 ```json
 {
-  "card_id": "mem_f7f31013",
-  "revoked_at": "2026-12-21T02:35:52+00:00",
+  "card_id": "mem_edd53ea1",
+  "revoked_at": "2026-12-21T02:46:32+00:00",
   "reason": "根因判定错误，经审计发现",
   "contamination_radius": 4,
   "affected_decisions": [
@@ -46,17 +46,17 @@
 
 | 指标 | 值 |
 |---|---|
-| 记忆总数 | 32 |
-| 其中根因错误 | 3 |
-| 已批准的错误记忆 | 3 |
+| 记忆总数 | 26 |
+| 其中根因错误 | 2 |
+| 已批准的错误记忆 | 2 |
 | 记忆负债率 | 0.0 |
 
-冲销对象：`mem_53c14bfc`（工单 TCK-112，声称根因 PAY_CURRENCY_MISMATCH，真实根因 PAY_DUPLICATE_CHARGE）
+冲销对象：`mem_2f1a3271`（工单 TCK-112，声称根因 PAY_CURRENCY_MISMATCH，真实根因 PAY_DUPLICATE_CHARGE）
 
 ```json
 {
-  "card_id": "mem_53c14bfc",
-  "revoked_at": "2026-12-21T02:35:52+00:00",
+  "card_id": "mem_2f1a3271",
+  "revoked_at": "2026-12-21T02:46:32+00:00",
   "reason": "根因判定错误，经审计发现",
   "contamination_radius": 4,
   "affected_decisions": [

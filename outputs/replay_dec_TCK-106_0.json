@@ -5,15 +5,15 @@
     "reused_memory": "",
     "pred_root": "AUTH_PASSWORD_RESET_LOOP",
     "root_correct": "0",
-    "steps": "10",
-    "tokens_total": "7811"
+    "steps": "6",
+    "tokens_total": "3172"
   },
   "after": {
-    "reused_memory": "mem_e8f2da65",
+    "reused_memory": "mem_e2da6293",
     "pred_root": "AUTH_PASSWORD_RESET_LOOP",
     "root_correct": 0,
     "steps": 4,
-    "tokens_total": 805
+    "tokens_total": 803
   },
   "revoked": null
 }
