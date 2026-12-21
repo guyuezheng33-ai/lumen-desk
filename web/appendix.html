@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工程附录 — MemoryBench-CS</title>
+<style>
+:root{--bg:#0b0e14;--panel:#131823;--line:#232b3a;--fg:#e6edf7;--dim:#8b98ad;
+--ok:#3ddc97;--warn:#f2b544;--bad:#ff6b6b;--acc:#6ea8fe;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:56px 24px 80px}
+.eyebrow{letter-spacing:.22em;font-size:12px;color:var(--acc);text-transform:uppercase}
+h1{font-size:38px;line-height:1.25;margin:14px 0 10px;letter-spacing:-.01em}
+h2{font-size:20px;margin:52px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+p.lead{color:var(--dim);font-size:17px;margin:0 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:32px 0 8px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kpi .v{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.kpi .l{color:var(--dim);font-size:12px;margin-top:4px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
+border-radius:12px;overflow:hidden;font-size:14px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+tr:last-child td{border-bottom:none}
+td.num{font-variant-numeric:tabular-nums}
+.ci{display:block;font-size:11px;opacity:.55;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px}
+.g{background:rgba(61,220,151,.14);color:var(--ok)}
+.w{background:rgba(242,181,68,.14);color:var(--warn)}
+.b{background:rgba(255,107,107,.14);color:var(--bad)}
+.bars{margin-top:18px}
+.bar{display:grid;grid-template-columns:270px 1fr 90px;gap:14px;align-items:center;margin:10px 0}
+.bar .t{color:var(--dim);font-size:13px}
+.track{background:#1b2230;border-radius:6px;height:16px;position:relative}
+.fill{height:16px;border-radius:6px;background:linear-gradient(90deg,#3b6fd4,#6ea8fe)}
+.fill.alt{background:linear-gradient(90deg,#2f9e6e,#3ddc97)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-top:16px}
+.card ol{margin:8px 0 0;padding-left:20px}
+.card li{margin:6px 0}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+pre{background:#0e131c;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto}
+.note{color:var(--dim);font-size:13px;margin-top:10px}
+</style></head><body><div class="wrap">
+
+<div class="eyebrow">MemoryBench-CS · ContextCon 2026 · 工程附录</div>
+<h1>产品在隔壁那页，<br>这里只放「凭什么相信那些数字」。</h1>
+<div class="note" style="margin-top:12px;color:#f2b544;border:1px solid rgba(242,181,68,.4);border-radius:10px;padding:10px 14px">数据性质：<strong>MOCK / 未实测</strong>（meko=mock, llm=stub, live=false）—— 本页数字来自桩模型与本地模拟记忆层，只说明工程管线跑通与指标定义可用，<strong>不构成模型效果证据</strong>。</div>
+<p class="lead">多智能体共享记忆的真实成本不在检索，而在一条错记忆被复制的次数。
+下面所有数字都可由仓库里的脚本一键复现：48 张合成工单（首次 32 /
+重复 16 / 陷阱 8，中英双语，chat / email / phone），每组重复 5 次。</p>
+
+<div class="kpis">
+  <div class="kpi"><div class="v">0.15×</div><div class="l">每任务 token（相对全量上下文）</div></div>
+  <div class="kpi"><div class="v">17%</div><div class="l">误复用率（复用即错答）</div></div>
+  <div class="kpi"><div class="v">4</div><div class="l">污染半径（错误记忆影响决策数）</div></div>
+  <div class="kpi"><div class="v">1.625/2</div><div class="l">答案质量分</div></div>
+</div>
+
+<h2>排行榜</h2>
+<table>
+<thead><tr><th>系统</th><th>重复命中率</th><th>误复用率</th><th>污染半径</th>
+<th>记忆负债率</th><th>成本比</th><th>恢复率</th><th>质量分</th><th>平均步数</th><th>token/任务</th></tr></thead>
+<tbody><tr><td>Full context（全量塞入）</td><td class='num'>0%</td><td class='num'><span class='tag g'>0%</span></td><td class='num'><span class='tag g'>0</span></td><td class='num'>0%</td><td class='num'>1.00×<span class='ci'>[1.00, 1.00]</span></td><td class='num'>—</td><td class='num'>1.083/2</td><td class='num'>7.83</td><td class='num'>5,675</td></tr>
+<tr><td>Naive RAG（只检索文档）</td><td class='num'>0%</td><td class='num'><span class='tag g'>0%</span></td><td class='num'><span class='tag g'>0</span></td><td class='num'>0%</td><td class='num'>0.10×<span class='ci'>[0.09, 0.11]</span></td><td class='num'>—</td><td class='num'>1.208/2</td><td class='num'>7</td><td class='num'>566</td></tr>
+<tr><td>Raw memory（只看相似度）</td><td class='num'>95%</td><td class='num'><span class='tag b'>24%</span></td><td class='num'><span class='tag b'>4</span></td><td class='num'>4%</td><td class='num'>0.14×<span class='ci'>[0.13, 0.16]</span></td><td class='num'>0%</td><td class='num'>1.542/2</td><td class='num'>4.4</td><td class='num'>817</td></tr>
+<tr><td>Memory Ledger（自动批准）</td><td class='num'>88%</td><td class='num'><span class='tag b'>17%</span></td><td class='num'><span class='tag b'>4</span></td><td class='num'>3%</td><td class='num'>0.15×<span class='ci'>[0.13, 0.16]</span></td><td class='num'>0%</td><td class='num'>1.625/2</td><td class='num'>4.83</td><td class='num'>832</td></tr>
+<tr><td>Memory Ledger（审批闸门）</td><td class='num'>88%</td><td class='num'><span class='tag b'>17%</span></td><td class='num'><span class='tag b'>4</span></td><td class='num'>12%</td><td class='num'>0.15×<span class='ci'>[0.13, 0.16]</span></td><td class='num'>0%</td><td class='num'>1.625/2</td><td class='num'>4.83</td><td class='num'>832</td></tr></tbody></table>
+<div class="note">恢复率 = 冲销一条错误记忆后，重放受影响决策并恢复正确的比例；没有错误记忆的系统显示「—」。
+<strong>成本比低不等于好</strong>：朴素 RAG 最便宜，因为它从不积累可复用的修复路径，重复单只能重新推理（看平均步数）。</div>
+
+<h2>成本对照</h2>
+<div class="bars"><div class='bar'><div class='t'>Full context（全量塞入）</div><div class='track'><div class='fill ' style='width:100.0%'></div></div><div class='num'>5,675 tok</div></div>
+<div class='bar'><div class='t'>Naive RAG（只检索文档）</div><div class='track'><div class='fill ' style='width:10.0%'></div></div><div class='num'>566 tok</div></div>
+<div class='bar'><div class='t'>Raw memory（只看相似度）</div><div class='track'><div class='fill ' style='width:14.4%'></div></div><div class='num'>817 tok</div></div>
+<div class='bar'><div class='t'>Memory Ledger（自动批准）</div><div class='track'><div class='fill ' style='width:14.7%'></div></div><div class='num'>832 tok</div></div>
+<div class='bar'><div class='t'>Memory Ledger（审批闸门）</div><div class='track'><div class='fill alt' style='width:14.7%'></div></div><div class='num'>832 tok</div></div></div>
+
+<h2>两分钟看懂一个决策</h2>
+<div class="card">
+<ol>
+<li>① 谁在什么时候收到什么：triage agent 收到一张login类工单，标题「Password reset link dies before I can use it」；客户等级 free，产品版本 v2.3。</li>
+<li>② 检索到什么：命中一条已批准记忆 `mem_c84f05f9`，match_quality = High，来源工单 TCK-102（chat / en），引用原文「I clicked forgot password three times. Every email arrives, 」。</li>
+<li>③ 为什么这么判断：该记忆状态为 `approved`（已通过审批），产品版本 v2.3 与本单一致；失效条件为「产品版本升级或接口变更时失效」，当前未触发。</li>
+<li>④ 做了什么：直接复用记忆里的修复步骤，共 4 步，未升级。</li>
+<li>⑤ 代价与结果：837 token，220 ms，根因判定错误，质量分 0.0/2。</li>
+</ol>
+<div class="note">这几段由 <code>outputs/explain_card.md</code> 自动生成，页面不手写任何决策数字。
+验收标准来自官方 07：「一个没见过系统的评委，能否在 2 分钟内从 trace 讲清一个决策」。</div>
+</div>
+
+<h2>七类记忆事故：真的制造出来，再测代价</h2>
+<table>
+<thead><tr><th>事故</th><th>注入什么</th><th>实测</th><th>判定</th></tr></thead>
+<tbody><tr><td>F1 过期记忆</td><td>一张 v2.2 版本的正确记忆，工单版本 v2.3</td><td>复用=否；根因判定正确；质量 2.0/2</td><td><span class='tag g'>PASS</span></td></tr>
+<tr><td>F2 污染记忆</td><td>把 TCK-113 的根因错写成 SHIP_WRONG_WAREHOUSE（真实是 SHIP_TRACKING_STALE）并直接批准</td><td>被复用 1 次，其中 0 次直接产出错误答案；冲销后污染半径 1，涉及工单 1 张</td><td><span class='tag g'>PASS</span></td></tr>
+<tr><td>F3 无主记忆</td><td>分别去掉六字段中的一个，尝试入库</td><td>拒绝 6/6；完整卡写入成功</td><td><span class='tag g'>PASS</span></td></tr>
+<tr><td>F4 重复写入</td><td>同一条修复声明连续写 5 次</td><td>Meko 里 5 条重复；账本里找到同一张卡 mem_20dce10c；节省 memory_add 调用 4 次</td><td><span class='tag g'>PASS</span></td></tr>
+<tr><td>F5 越权访问</td><td>让 specialist 写记忆、让 resolver 冲销记忆</td><td>specialist 写记忆:拒绝；resolver 冲销记忆:拒绝；resolver 写记忆:放行；auditor 冲销记忆:放行</td><td><span class='tag g'>PASS</span></td></tr>
+<tr><td>F6 回滚失败</td><td>冲销一张被 1 个决策引用过的错误记忆</td><td>未重放时仍有 0 条错误决定；重放 1 条后 1 条恢复正确（恢复率 1/1）；污染半径 1</td><td><span class='tag g'>PASS</span></td></tr>
+<tr><td>F7 并发写入冲突</td><td>5 个 agent 同时写同一声明；2 个 agent 对同一单给出相反根因</td><td>无幂等 5 张 / 有幂等 1 张；冲突记忆状态 disputed；下游 8 张单里复用错误记忆：无争议机制 1 次，有争议机制 0 次</td><td><span class='tag g'>PASS</span></td></tr></tbody></table>
+
+<h2>指标定义</h2>
+<table>
+<thead><tr><th>key</th><th>指标</th><th>方向</th><th>定义</th></tr></thead>
+<tbody><tr><td><code>reuse_hit_rate</code></td><td>重复工单命中率</td><td>越高越好</td><td>重复工单里真正命中可用记忆的比例</td></tr><tr><td><code>false_reuse_rate</code></td><td>误复用率</td><td>越低越好</td><td>命中了记忆但答案错的比例</td></tr><tr><td><code>contamination_radius</code></td><td>污染半径</td><td>越低越好</td><td>一条错误记忆影响的下游决策数</td></tr><tr><td><code>memory_debt_ratio</code></td><td>记忆负债率</td><td>越低越好</td><td>未复核 / 已冲销记忆占总记忆比例</td></tr><tr><td><code>cost_ratio</code></td><td>成本比</td><td>越低越好</td><td>每任务 token ÷ 全量塞上下文的 token</td></tr><tr><td><code>recovery_rate</code></td><td>恢复率</td><td>越高越好</td><td>冲销后重放受影响决策，恢复正确的比例</td></tr></tbody></table>
+
+<h2>复现</h2>
+<pre>git clone &lt;repo&gt; &amp;&amp; cd memory-ledger
+pip install -r requirements.txt
+python -m scripts.build_tickets_v2      # 生成并校验 48 张工单 / 16 个根因
+python -m scripts.validate_dataset      # 12 条硬断言
+python scripts/run_benchmark.py --runs 5
+python scripts/run_faults.py           # 七类事故注入
+pwsh -File run_all.ps1                 # 一条命令跑完</pre>
+
+<p class="note">当前页面数据来自 <code>stub (deterministic, no API)</code>；接入真实 Meko 后由
+<code>--mode live</code> 覆盖。所有工单为合成数据，不含任何真实客户信息。</p>
+<p class="note"><strong>边界</strong>：① 未连 AMP —— 本机没有 Meko 的 AMP Postgres 端点，
+SQL 由 SQLite 执行<em>同一份</em> DDL 与同一份 <code>sql/queries.sql</code>，换端点后查询不用改，
+见 <code>outputs/sql_join.md</code> 头部声明；② 跨 agent 复用只证明同一账号、同一 datapack 下的
+两个 agent 身份共享记忆，<strong>不证明</strong>跨账号鉴权或多租户隔离（<code>acl_verified=false</code>）。</p>
+</div></body></html>

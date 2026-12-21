@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="Inter, 'Segoe UI', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#5b6b7c"/>
+    </marker>
+    <marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#b4432f"/>
+    </marker>
+    <style>
+      .box{fill:#ffffff;stroke:#c9d3dd;stroke-width:1.5;rx:10}
+      .band{fill:#f5f8fb;stroke:#e3eaf1}
+      .t{font-size:15px;font-weight:600;fill:#1d2a36}
+      .s{font-size:12px;fill:#5b6b7c}
+      .lbl{font-size:12px;fill:#5b6b7c}
+      .edge{stroke:#5b6b7c;stroke-width:1.6;fill:none;marker-end:url(#a)}
+      .edge-bad{stroke:#b4432f;stroke-width:1.8;fill:none;marker-end:url(#ar);stroke-dasharray:6 4}
+      .badge{font-size:11px;fill:#8a9aa9}
+    </style>
+  </defs>
+
+  <rect width="1200" height="720" fill="#ffffff"/>
+  <text x="40" y="46" font-size="24" font-weight="700" fill="#1d2a36">Memory Ledger — 给客服记忆装一本账</text>
+  <text x="40" y="72" class="s">控制流在代码里（模型看不到持久化调用），治理在账本里（审批 / 争议 / 冲销 / 重放）。虚线 = 审计回路。</text>
+
+  <!-- 工单 -->
+  <rect class="band" x="30" y="110" width="200" height="470" rx="12"/>
+  <text x="46" y="136" class="t">工单流</text>
+  <rect class="box" x="46" y="152" width="168" height="86" rx="10"/>
+  <text x="60" y="178" class="t">30 张合成工单</text>
+  <text x="60" y="198" class="s">首次 20 / 重复 10</text>
+  <text x="60" y="216" class="s">陷阱 8 · 中英各 15</text>
+  <rect class="box" x="46" y="256" width="168" height="70" rx="10"/>
+  <text x="60" y="282" class="t">Triage</text>
+  <text x="60" y="302" class="s">判类别 / 是否已知</text>
+  <rect class="box" x="46" y="344" width="168" height="70" rx="10"/>
+  <text x="60" y="370" class="t">Resolver</text>
+  <text x="60" y="390" class="s">出方案 + 写卡草稿</text>
+  <rect class="box" x="46" y="432" width="168" height="70" rx="10"/>
+  <text x="60" y="458" class="t">Specialist</text>
+  <text x="60" y="478" class="s">低置信度升级</text>
+  <rect class="box" x="46" y="520" width="168" height="46" rx="10"/>
+  <text x="60" y="548" class="t">Librarian</text>
+
+  <!-- 上下文层 -->
+  <rect class="band" x="290" y="110" width="270" height="470" rx="12"/>
+  <text x="306" y="136" class="t">上下文层 · Meko（30%）</text>
+  <rect class="box" x="306" y="152" width="238" height="120" rx="10"/>
+  <text x="320" y="178" class="t">六类上下文全用</text>
+  <text x="320" y="198" class="s">conversations / memory</text>
+  <text x="320" y="216" class="s">learning / knowledge</text>
+  <text x="320" y="234" class="s">artifacts / decision traces</text>
+  <rect class="box" x="306" y="292" width="238" height="96" rx="10"/>
+  <text x="320" y="318" class="t">datapack Postgres</text>
+  <text x="320" y="338" class="s">记忆表 × 工单表 join</text>
+  <text x="320" y="356" class="s">半径 / 覆盖 / 陷阱暴露</text>
+  <rect class="box" x="306" y="408" width="238" height="84" rx="10"/>
+  <text x="320" y="434" class="t">双 datapack</text>
+  <text x="320" y="454" class="s">sandbox → 审批 → production</text>
+  <text x="320" y="472" class="s">promote 是唯一闸门</text>
+  <rect class="box" x="306" y="512" width="238" height="54" rx="10"/>
+  <text x="320" y="538" class="t">context_search</text>
+  <text x="320" y="556" class="s">三桶：命中 / 部分 / 缺口</text>
+
+  <!-- 账本 -->
+  <rect class="band" x="620" y="110" width="270" height="470" rx="12"/>
+  <text x="636" y="136" class="t">记忆账本 · 治理语义</text>
+  <rect class="box" x="636" y="152" width="238" height="128" rx="10"/>
+  <text x="650" y="178" class="t">一张卡 = 六个必填字段</text>
+  <text x="650" y="198" class="s">symptom / root_cause / steps</text>
+  <text x="650" y="216" class="s">evidence / product_version</text>
+  <text x="650" y="234" class="s">invalid_if</text>
+  <text x="650" y="256" class="s">缺一即拒绝入库（F3 6/6）</text>
+  <rect class="box" x="636" y="298" width="238" height="86" rx="10"/>
+  <text x="650" y="324" class="t">状态机</text>
+  <text x="650" y="344" class="s">proposed → approved</text>
+  <text x="650" y="362" class="s">↳ disputed / revoked</text>
+  <rect class="box" x="636" y="402" width="238" height="76" rx="10"/>
+  <text x="650" y="428" class="t">审批闸门</text>
+  <text x="650" y="448" class="s">双家族模型 cross_check</text>
+  <text x="650" y="466" class="s">不同意 → 留在 proposed</text>
+  <rect class="box" x="636" y="496" width="238" height="70" rx="10"/>
+  <text x="650" y="522" class="t">冲销 = 算半径</text>
+  <text x="650" y="542" class="s">污染半径 + 受影响工单</text>
+
+  <!-- 审计回路 -->
+  <rect class="band" x="950" y="110" width="220" height="470" rx="12"/>
+  <text x="966" y="136" class="t">审计回路（07 / 08）</text>
+  <rect class="box" x="966" y="152" width="188" height="92" rx="10"/>
+  <text x="980" y="178" class="t">Auditor</text>
+  <text x="980" y="198" class="s">负债率 / 半径</text>
+  <text x="980" y="216" class="s">生成审计报告</text>
+  <rect class="box" x="966" y="264" width="188" height="92" rx="10"/>
+  <text x="980" y="290" class="t">两分钟解释卡</text>
+  <text x="980" y="310" class="s">非技术读者 5 题</text>
+  <text x="980" y="328" class="s">≥4 题且 ≤120 秒</text>
+  <rect class="box" x="966" y="376" width="188" height="92" rx="10"/>
+  <text x="980" y="402" class="t">replay / resume</text>
+  <text x="980" y="422" class="s">Ledger.load 恢复状态</text>
+  <text x="980" y="440" class="s">重放一条历史决策</text>
+  <rect class="box" x="966" y="488" width="188" height="78" rx="10"/>
+  <text x="980" y="514" class="t">MemoryBench-CS</text>
+  <text x="980" y="534" class="s">5 系统 × 6 指标</text>
+  <text x="980" y="552" class="s">聚类 bootstrap CI</text>
+
+  <!-- 连线 -->
+  <path class="edge" d="M214 290 L306 320"/>
+  <path class="edge" d="M424 268 L424 292"/>
+  <path class="edge" d="M544 330 L636 226"/>
+  <path class="edge" d="M636 440 L544 500"/>
+  <path class="edge" d="M306 380 L214 380"/>
+  <path class="edge" d="M874 540 L966 528"/>
+  <path class="edge-bad" d="M1060 244 L1060 264"/>
+  <path class="edge-bad" d="M874 330 L966 300"/>
+  <path class="edge-bad" d="M1060 468 L1060 488"/>
+  <path class="edge-bad" d="M966 422 L874 340" />
+
+  <text x="300" y="640" class="badge">实线：一次请求的路径　｜　虚线：审计与治理路径（不回写模型上下文，只改变"哪些记忆可用"）</text>
+  <text x="300" y="664" class="badge">所有数字由 run_all.ps1 一键复现；无 key 时用确定性 stub，接入真实模型只需 --llm dual --mode live。</text>
+
+  <!-- 底部指标条 -->
+  <rect x="30" y="676" width="1140" height="30" rx="8" fill="#f5f8fb" stroke="#e3eaf1"/>
+  <text x="44" y="696" class="s">关键口径：记忆负债率 = 未批准或已冲销 ÷ 总记忆　｜　污染半径 = 引用该记忆的下游决策数　｜　成本比 = 每任务 token ÷ 全量塞上下文</text>
+</svg>

@@ -1,0 +1,191 @@
+{
+  "version": "1.0",
+  "date": "2026-12-21",
+  "purpose": "修复步骤覆盖率的判定词表。覆盖率不再用“标准答案前 6 个字做子串匹配”（那是位置依赖、可被模板复读骗过的规则），改为判断产出的步骤有没有做到这单真正该做的关键动作。",
+  "rules": {
+    "unit": "每个根因拆成 3 个关键动作组（g1/g2/g3），权重相同；覆盖组数 / 3 即覆盖率。",
+    "match_zh": "中文短语做子串匹配（归一化后去掉空格），短语长度不少于 3 个汉字，避免“退”“查”这类单字噪声。",
+    "match_en": "英文短语按词序列匹配（要求连续出现、不做词干化、不跨标点），因此词表里同时给出常见屈折形式。",
+    "scoring_target": "判定对象是工单的真实根因：产出步骤是否覆盖了“这单真正该做的动作”，而不是像不像某段模板措辞。",
+    "recompute": "python scripts/rescore_coverage.py --rows outputs/runs.csv 可从 runs.csv 的 pred_steps 列复算并核对每个决策的覆盖率。",
+    "no_gt_in_input": "词表只用于评分，不进入任何臂的模型输入；baseline 拼接只喂工单可见字段。"
+  },
+  "root_causes": {
+    "AUTH_TOKEN_CACHE_STALE": {
+      "category": "login",
+      "groups": [
+        {"id": "g1", "zh": ["清除站点数据", "退出登录并清除", "清理站点数据", "清除浏览器缓存", "清掉本地缓存"],
+         "en": ["clear site data", "sign out and clear", "clear cookies", "clear local storage"]},
+        {"id": "g2", "zh": ["重新登录", "重新签发 token", "重新获取 token", "用轮换后密钥", "重新获取凭证"],
+         "en": ["sign in again", "rotated key", "reissue the token", "new token"]},
+        {"id": "g3", "zh": ["确认 12 小时", "确认会话", "会话保持", "升级到会话服务", "观察是否掉线"],
+         "en": ["session holds", "confirm the session", "escalate to the session"]}
+      ]
+    },
+    "AUTH_PASSWORD_RESET_LOOP": {
+      "category": "login",
+      "groups": [
+        {"id": "g1", "zh": ["重新生成重置链接", "手工生成", "60 分钟", "有效期延长", "重发重置链接"],
+         "en": ["one-time reset link", "60 minute window", "generate a reset link", "reissue the link"]},
+        {"id": "g2", "zh": ["5 分钟内点击", "绕开网关", "避开网关延迟", "立即点击", "尽快点击"],
+         "en": ["within 5 minutes", "avoid the gateway", "click right away"]},
+        {"id": "g3", "zh": ["验证器登录", "不再依赖邮件", "改用 otp", "双因素", "换验证码方式"],
+         "en": ["authenticator app", "no longer on the path", "stop relying on email"]}
+      ]
+    },
+    "PAY_DUPLICATE_CHARGE": {
+      "category": "payment",
+      "groups": [
+        {"id": "g1", "zh": ["两笔请款", "两笔扣款", "重复请款", "核对两笔", "间隔小于 5 分钟"],
+         "en": ["both captures", "two charges", "duplicate charge", "pull both"]},
+        {"id": "g2", "zh": ["发起冲正", "冲正第二笔", "撤销第二笔", "原路退回第二笔", "撤销重复扣款"],
+         "en": ["void the second", "reverse the second", "void the duplicate"]},
+        {"id": "g3", "zh": ["标记已冲正", "3 个工作日内回访", "回访确认到账", "标记为已冲正"],
+         "en": ["flag the order as reversed", "follow up within 3", "confirm the reversal"]}
+      ]
+    },
+    "PAY_CURRENCY_MISMATCH": {
+      "category": "payment",
+      "groups": [
+        {"id": "g1", "zh": ["展示币种", "结算币种", "币种不一致", "核对币种"],
+         "en": ["display currency", "settlement currency"]},
+        {"id": "g2", "zh": ["汇率快照", "重算应收", "按当时汇率", "重算金额", "按快照重算"],
+         "en": ["fx snapshot", "recompute with the fx", "exchange rate at order"]},
+        {"id": "g3", "zh": ["退还差额", "退差额", "修正汇率快照", "标注已修正"],
+         "en": ["refund the difference", "correct the snapshot", "flag the account"]}
+      ]
+    },
+    "SHIP_TRACKING_STALE": {
+      "category": "shipping",
+      "groups": [
+        {"id": "g1", "zh": ["最后一次回调", "回调时间", "轨迹不更新", "物流信息不更新"],
+         "en": ["last carrier callback", "callback timestamp", "tracking has not moved"]},
+        {"id": "g2", "zh": ["直接拉取", "调用承运商接口", "绕过回调", "主动查询承运商", "拉实时状态"],
+         "en": ["poll the carrier", "carrier api directly", "bypass the callback"]},
+        {"id": "g3", "zh": ["回写客户", "加入 24 小时跟踪", "实时状态回复", "持续跟踪", "告知最新状态"],
+         "en": ["live status", "24 hour watch", "put the parcel on watch"]}
+      ]
+    },
+    "SHIP_WRONG_WAREHOUSE": {
+      "category": "shipping",
+      "groups": [
+        {"id": "g1", "zh": ["分仓规则", "邮编匹配", "仓库路由", "应出库仓库"],
+         "en": ["warehouse routing", "postcode", "routing rule"]},
+        {"id": "g2", "zh": ["出库仓库不一致", "错仓", "发错仓", "仓库不符", "走错仓"],
+         "en": ["different warehouse", "wrong warehouse", "left a different warehouse"]},
+        {"id": "g3", "zh": ["拦截改派", "拦截包裹", "改派", "刷新邮编缓存", "重新路由"],
+         "en": ["intercept", "re-route", "refresh the postcode"]}
+      ]
+    },
+    "REFUND_WINDOW_POLICY": {
+      "category": "refund",
+      "groups": [
+        {"id": "g1", "zh": ["退款条款", "合同条款", "例外条款", "退款期限", "超期"],
+         "en": ["contractual refund window", "exception clause", "refund window"]},
+        {"id": "g2", "zh": ["手工重开工单", "跳过自动拒绝", "人工重开", "强制通过", "手工放行"],
+         "en": ["reopen the case manually", "bypassing the automatic rejection", "reopen manually"]},
+        {"id": "g3", "zh": ["条款编号", "记录条款", "供财务复核", "留档条款"],
+         "en": ["clause number", "for finance"]}
+      ]
+    },
+    "REFUND_PARTIAL_ALLOCATION": {
+      "category": "refund",
+      "groups": [
+        {"id": "g1", "zh": ["优惠分摊", "分摊明细", "分摊快照", "分摊结构"],
+         "en": ["discount allocation", "allocation breakdown", "allocation snapshot"]},
+        {"id": "g2", "zh": ["实际成交价", "重算应退", "按净价", "退货商品重算", "重算退款金额"],
+         "en": ["item net price", "net price after allocation", "recompute the refund"]},
+        {"id": "g3", "zh": ["补退差额", "修正分摊缓存", "补退", "差额退还"],
+         "en": ["pay the shortfall", "correct the allocation", "refund the shortfall"]}
+      ]
+    },
+    "SUB_RENEWAL_GRACE": {
+      "category": "subscription",
+      "groups": [
+        {"id": "g1", "zh": ["试用结束", "首次扣款", "试用转正", "宽限期"],
+         "en": ["trial end", "first charge", "grace period"]},
+        {"id": "g2", "zh": ["同日双扣", "同一天扣两次", "两笔续费", "双扣"],
+         "en": ["same day", "double charge", "conversion and renewal"]},
+        {"id": "g3", "zh": ["多出的一笔", "退一笔", "关闭重复扣款", "关掉宽限期", "退款并关闭"],
+         "en": ["refund the duplicate", "disable the grace", "refund one of"]}
+      ]
+    },
+    "SUB_SEAT_PRORATION": {
+      "category": "subscription",
+      "groups": [
+        {"id": "g1", "zh": ["座位变更", "计费口径", "座位数", "按席位计费"],
+         "en": ["seat change", "billed seats", "seat count"]},
+        {"id": "g2", "zh": ["剩余天数", "按天折算", "重算退款", "按比例"],
+         "en": ["remaining days", "prorate", "recompute the refund"]},
+        {"id": "g3", "zh": ["一次性调整", "调整账单", "下期账单标注", "不再重复计费"],
+         "en": ["one-off adjustment", "adjustment invoice", "mark the next invoice"]}
+      ]
+    },
+    "INV_TAX_ID_MISSING": {
+      "category": "invoice",
+      "groups": [
+        {"id": "g1", "zh": ["税号", "开票队列", "发票抬头"],
+         "en": ["tax id", "queue", "vat number"]},
+        {"id": "g2", "zh": ["补进队列", "手工补", "重新触发开票", "重开发票"],
+         "en": ["insert the tax id", "re-trigger", "reissue the invoice"]},
+        {"id": "g3", "zh": ["回写企业资料", "确认已开具", "开票成功", "已开具"],
+         "en": ["write the tax id back", "confirm issued", "company settings"]}
+      ]
+    },
+    "INV_ROUNDING_DRIFT": {
+      "category": "invoice",
+      "groups": [
+        {"id": "g1", "zh": ["原始精度", "入库精度", "小数位", "逐笔取整"],
+         "en": ["original and stored precision", "rounding", "per line"]},
+        {"id": "g2", "zh": ["累计偏差", "汇总差额", "总差额", "偏差累计"],
+         "en": ["cumulative drift", "total drift"]},
+        {"id": "g3", "zh": ["调整发票", "冲抵偏差", "按总额取整", "改为总额"],
+         "en": ["adjustment invoice", "round on the total", "credit note"]}
+      ]
+    },
+    "PERM_ROLE_SYNC_DELAY": {
+      "category": "permission",
+      "groups": [
+        {"id": "g1", "zh": ["角色变更时间", "权限缓存", "缓存最后刷新", "还没生效"],
+         "en": ["role change", "cache refresh", "member cache"]},
+        {"id": "g2", "zh": ["强制刷新", "刷新权限缓存", "重新同步角色", "清权限缓存"],
+         "en": ["force a cache refresh", "force refresh", "resync"]},
+        {"id": "g3", "zh": ["重开项目", "30 分钟后回访", "回访确认", "重新登录确认"],
+         "en": ["reopen", "follow up after 30", "reopen and confirm"]}
+      ]
+    },
+    "PERM_SCOPE_ESCALATION": {
+      "category": "permission",
+      "groups": [
+        {"id": "g1", "zh": ["共享链接", "可见范围", "公开链接", "外链权限"],
+         "en": ["shared link", "visibility scope", "share link"]},
+        {"id": "g2", "zh": ["撤销链接", "降回只读", "收回权限", "撤掉外链"],
+         "en": ["revoke the link", "read-only", "drop the external member"]},
+        {"id": "g3", "zh": ["复核访问", "已访问范围", "通知数据负责人", "审计访问"],
+         "en": ["audit what was opened", "notify the data owner", "what was accessed"]}
+      ]
+    },
+    "EXPORT_ROW_LIMIT_SILENT": {
+      "category": "export",
+      "groups": [
+        {"id": "g1", "zh": ["请求行数", "导出行数", "导出上限", "系统上限", "只导出了一部分", "截断"],
+         "en": ["row count", "the cap", "truncated", "truncation"]},
+        {"id": "g2", "zh": ["分片导出", "后台任务", "分批导出", "全量导出"],
+         "en": ["chunked", "background export", "split the export"]},
+        {"id": "g3", "zh": ["安全链接", "交付全量", "登记上限提示", "登记缺陷"],
+         "en": ["secure link", "deliver the full file", "log the missing warning"]}
+      ]
+    },
+    "EXPORT_TZ_SHIFT": {
+      "category": "export",
+      "groups": [
+        {"id": "g1", "zh": ["导出时区", "账户时区", "时区不一致", "utc"],
+         "en": ["account timezone", "utc", "timezone"]},
+        {"id": "g2", "zh": ["重新切日", "按账户时区重导", "重导边界", "切日重算"],
+         "en": ["re-cut", "re-export", "boundary rows"]},
+        {"id": "g3", "zh": ["修正后的文件", "登记时区", "登记缺陷", "重新交付"],
+         "en": ["corrected file", "log the defect", "deliver the corrected"]}
+      ]
+    }
+  }
+}

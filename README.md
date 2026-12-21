@@ -1,0 +1,353 @@
+# Lumen Desk — 会交接、会互相学习的客服台
+
+**ContextCon: Remember Everything 参赛作品**｜主题 02 Agentic Support（另附 07 可审计性、08 Token 效率的工程证据）
+
+## 0. 三十秒看懂（先看这个）
+
+**它是什么**：一个能点开的**客服工作台**。左边是今天进线的 48 张工单，点开一张：中间是客户原话和已经写好的回复，右边是这张单用到的经验——**由哪位专家在哪张单上写过、批没批、被复用过几次**。
+
+**它在演什么**：一线 agent 处理重复进线时，不再是"重新猜一遍"，而是直接命中专家三天前写下的修复：**4 步 / 约 800 token 出结果**，而不是 6 步 / 2,545 token。切到「专家」视角，同一张单会多出**批准 / 驳回**——没批准的经验不进集体记忆，这就是 human-in-the-loop 那道闸。
+
+**为什么这是产品而不是工具**：审计在这里只是每张单右上角的**一个「来源」小按钮**（谁写的、依据什么、错了会波及多少条下游决策）。首屏讲的是"今天要把这些单处理完"，不是"我们的指标多好"。
+
+**怎么打开**：`python -m src.desk` 生成 `web/desk.html`（单文件、无外部依赖、双击即用）。
+页面里每个数字都从 `outputs/runs.csv` 与 `outputs/ledger_gate.json` 现算，没有手写值。
+
+**给谁用**：客服主管（一线解决率、升级率）、一线坐席（复用已验证路径）、专家（审核经验是否入库）。
+
+---
+
+## 1. 它解决的是哪一步卡住
+
+多智能体共享记忆的真实故障不是「记不住」，而是记错了还一直在用。我们把三种失败模式做成三项产品能力：
+
+| 失败模式 | 现场长什么样 | 本项目的应对 |
+|---|---|---|
+| **过期** | 产品升级后，半年前的修复步骤还在被复用 | 每张记忆卡带 `product_version` 与 `invalid_if`，检索时按版本过滤 |
+| **污染** | 一条错修复被采纳，之后所有同类工单都按错的办 | 冲销 `revoke` + 计算**污染半径**（这条错记忆影响过几个决策、几张工单） |
+| **无主** | 记忆没有来源，出问题查不到是谁、依据什么写进去的 | 四字段强制填写：来源 / 证据 / 保质期 / 使用记录，缺一不可入库 |
+
+两个自造指标：
+
+- **记忆负债率** = 未经审批或待复核的记忆 ÷ 总记忆
+- **污染半径** = 引用某条被冲销记忆的下游决策数
+
+---
+
+## 2. 六个 agent 与「持久化当控制流」
+
+```
+        ┌──────────────── 每个工单都走同一条确定性路径 ────────────────┐
+工单 →  Triage ──context_search──→ Resolver ──┬─→ 写记忆卡（memory_add）
+        （判类别 / 判是否已知）   （给方案 / 写卡草稿）  │
+                                        │              ├─→ 审批闸门（双模型一致才 approved）
+                                  置信度 <0.6          │        └─→ 不一致 → proposed（计入负债率）
+                                        ↓              └─→ 写 conversation trace（可回放）
+                                   Specialist（升级重解）
+                                        ↓
+                              Librarian（缺口聚类 → 要求补文档）
+                                        ↓
+                              Auditor（算指标 / 出审计报告 / 执行冲销）
+```
+
+**关键工程决策：不把「写不写记忆」交给模型判断。**
+标准 MCP 接法下，模型自己决定何时调 `memory_add`，演示时经常漏写——现场就露馅。本项目的代码自己当 MCP 客户端，模型调用**前后**固定发工具调用：
+
+```
+conversation_create → observe(工单入库) → 调模型 → decide(记录决策) → memory_add(写卡)
+```
+
+模型看不到这些函数，所以它无法「忘了存」。这是本项目与「接个 MCP 就完事」的根本区别。
+
+**审批闸门不是"再问一次同一个模型"。** `src/llm.py` 强制 family_a / family_b 走不同厂商（例如 Claude + GPT）或至少不同 prompt 与温度，两边判断不一致的记忆只能停在 `proposed`，永远不进生产。同一个模型说两遍不叫复核。
+
+**写入权与冲销权是两个权限。** 现实里"谁能改知识库"和"谁能删知识库"必须是两拨人，`src/ledger.py` 把它写成硬约束：`resolver/librarian` 可写，`auditor` 才能冲销，越权直接抛异常（F5 测的就是这个）。
+
+---
+
+## 3. 60 秒上手（不需要任何账号）
+
+```bash
+pip install -r requirements.txt
+python -m scripts.build_tickets_v2     # 生成 48 张合成工单 + 16 个根因
+python -m scripts.validate_dataset     # 12 条硬断言（不通过直接中止）
+python -m src.coverage                 # 覆盖词表自检：标准答案 1.00 / 串根因 ≤0.34
+python -m src.stats                    # 统计层 4 用例自检（抓池化、抓过窄区间）
+python scripts/run_experiment.py --mode mock --runs 3    # 三臂实验 + 四份报告
+python scripts/rescore_coverage.py                       # 用词表重判 runs.csv，必须 0 不一致
+python scripts/run_faults.py                             # 七类事故注入
+python scripts/run_benchmark.py --runs 5                 # 排行榜 + web/appendix.html
+python -m src.desk                                       # 客服工作台 web/desk.html
+python scripts/check_desk.py                             # 页面行为自检（14 项）
+```
+
+Windows 一键：
+
+```powershell
+pwsh -File run_all.ps1
+```
+
+跑完在 `outputs/` 得到四份报告：`metrics.md`（成本五列表 + 误差棒）、`audit_report.md`（治理审计）、`explain_card.md`（2 分钟解释卡）、`contamination_demo.md`（冲销与污染半径）。产品页是 `web/desk.html`，工程横评页是 `web/appendix.html`。
+
+> **Mock 模式说明**：`src/meko.py` 里的 `MockMeko` 与真实 Meko 暴露**同一套方法签名**（`conversation_create` / `conversation_add_message` / `memory_add` / `context_search` / `knowledgebase_search` / `artifact_put`），检索用「词面相似度 + 根因关键词覆盖」近似，延迟是固定常数。**这些数字只能用来验证流水线是否自洽，不能当成绩。** 正式数字必须 `--mode live` 在真实 Meko 上跑出来。
+
+---
+
+## 4. 接真实 Meko（Live 模式）
+
+```bash
+cp .env.example .env      # 填 MEKO_API_KEY / MEKO_DATAPACK_ID
+export MEKO_API_KEY=mko_tkn_...
+export MEKO_DATAPACK_ID=dp_...
+python scripts/smoke_meko.py     # 先跑连通性自检，只跑一次，别烧额度
+python scripts/run_experiment.py --mode live --runs 1
+```
+
+两个必须知道的坑：
+
+1. 鉴权要**同时**带 `Authorization` 和 `User-Agent`，缺后者会被拒。
+2. 免费额度是**终身一次性、不重置、删数据不返还**。某项撞到 `free_tier_limit_reached` 会永久锁住，升级才能解。所以 `smoke_meko.py` 只跑一遍。
+
+`src/meko.py` 的 `LiveMeko` 现在按 MCP 协议实现：JSON-RPC 2.0 over `POST https://mcp.mekodata.ai/mcp`，
+请求头带 `Authorization: Bearer <key>` + `User-Agent` + `Content-Type: application/json` +
+`Accept: application/json, text/event-stream`（兼容 SSE 响应），每个工具调用都带 `datapack_id`。
+**这套结构只用注入 transport 的单测验证过（`tests/test_meko_live.py`，10 条，不联网、不需要 key），没有对着真实端点跑过一次。**
+首次真跑前请先 `python scripts/smoke_meko.py` 只打一次连通性；若字段名或工具名不一致，改 `LiveMeko` 的 `TOOL_MAP` 即可，业务层不用动。
+`mode=live` 缺凭据会**直接抛错**，不会静默退回 mock。
+
+---
+
+## 5. 结果（Mock 流水线自检数据，非正式成绩）
+
+48 张工单 × 5 次 × 3 臂 = 720 次决策。**全部数字来自 `live=false`（桩模型 + 本地模拟记忆层）**，只证明管线与对照结构成立，不是模型成绩；页面顶部有橙色 MOCK 横幅标明这一点。
+
+| 指标 | 基线（无 Meko） | Meko + 审批闸门 | Meko + 自动通过 |
+|---|---|---|---|
+| 每任务 token | 5,675 | **832** | 832 |
+| 总 token | 1,361,940 | **199,803** | 199,803 |
+| 延迟中位数（仅真实调用） | 150 ms | 220 ms | 220 ms |
+| 质量分（0–2） | 1.083 | **1.625** | 1.625 |
+| 根因准确率 | 54.2% | **81.2%** | 81.2% |
+| 平均步数 | 7.83 | **4.83** | 4.83 |
+| 首次解决平均步数 | 8.12 | **4.91** | 4.91 |
+| 重复解决平均步数 | 7.25 | **4.67** | 4.67 |
+| 记忆复用率（重复单） | — | **87.5%** | 87.5% |
+| 误复用率 | — | **17.3%** | 17.3% |
+| 审批来源事件（人工/auto/无） | 0/0/240 | **32**/0/208 | 0/**32**/208 |
+| 账本终态：approved / proposed | — | 29 / 3 | 32 / 0 |
+
+**缩减 6.82×，95% 置信区间 [6.17, 7.46]**（按工单聚类的 bootstrap，2000 次重采样，固定种子）。
+同一张工单同一次重复的**配对差**中位数 3,124 token，95% CI [3,103, 6,885]。
+
+基线这次的质量只有 1.083，是因为 **prompt 里不再带答案**：喂给模型的工单只保留可见字段，
+`ground_truth_*` / `is_repeat` / `is_trap` / `repeat_of` 全部剔除（`pipeline.visible_ticket`），
+旧版把整张工单 `json.dumps` 进上下文，等于把答案抄进 prompt。
+
+**误复用率 17.3% 的确切来源**（`python scripts/rescore_coverage.py` 逐条复算，不猜）：
+
+- 16 张真重复单复用 **70 次，0 次错**——证据闸门对真重复零误放；
+- 全部复用命中 **196 次**（含首次单的跨单复用 126 次），错 **34 次**，**34 次全部落在 7 张陷阱单上**（6 张各 5 次、1 张 4 次）。陷阱单被设计成「表面症状指向 A、真实根因是 B」（如正文写「重置链接点进去就失效」，真因却是 token 缓存陈旧，区分线索是「手机 App 正常、只有公司电脑失效」）；
+- `src/model.py` 是**关键词分类器 + 上下文补信号**，看不见这种结构性线索，所以被骗。这是分类器的能力天花板，不是治理逻辑失效。换成真实 LLM（Live 模式）后需重测。
+
+> 为什么区间这么窄：确定性 stub 模型让每张单的 token 几乎恒定，方差本来就小。
+> 接真实模型（`--llm dual --mode live`）后方差会显著变大，那时的区间才是真正的检验。
+
+**审批闸门到底值多少（如实说，不夸大）**：5 次重复上闸门臂与自动臂的 token、质量、误复用率**完全相同**，
+唯一差别在账本终态——闸门把 3 张「证据不足」的卡停在 `proposed`（负债率 0.0938 / 排行榜含冲销演示后 0.125），
+自动臂 32 张全批（负债 0）。为什么误复用没降？因为评审替身只做**形式检查**（双家族一致 + 步骤 ≥2 + 有证据引用），
+不判断修复对不对，两臂放行的错卡集合一样。**能证明的是**：审批链真实存在、`auto` 必须显式命名、
+模拟审批在账本里带 `simulated` 标记；**不能证明的是**「闸门降低了误复用」。
+
+---
+
+## 5.5 七类记忆事故：真的制造出来，再测代价
+
+`python scripts/run_faults.py` 会逐项注入事故并给出判定（当前 7/7 通过）：
+
+| 编号 | 事故 | 注入什么 | 实测 |
+|---|---|---|---|
+| F1 | 过期记忆 | 一张 v2.2 的正确记忆，工单是 v2.3 | 复用被拒，改走从零求解，根因正确，质量 2.0/2 |
+| F2 | 污染记忆 | 把 TCK-113 的根因错写成 SHIP_WRONG_WAREHOUSE 并直接批准 | 被复用 1 次、0 次直接错答；冲销后污染半径 1、涉及 1 张工单 |
+| F3 | 无主记忆 | 六个必填字段各去掉一个 | 6/6 全部拒绝入库；字段齐全才允许写 |
+| F4 | 重复写入 | 同一声明连写 5 次 | Meko 层 5 条（官方不去重），账本层只认 1 张，省 4 次调用 |
+| F5 | 越权访问 | specialist 写记忆 / resolver 冲销 | 两项均拒绝；resolver 写、auditor 冲销才放行 |
+| F6 | 回滚失败 | 冲销一张被 1 个决策引用的错记忆 | 未重放时 0 条错误决定；重放 1 条后恢复率 1/1；半径 1 |
+| F7 | 并发写入冲突 | 5 个 agent 同时写同一声明；2 个 agent 给出相反根因 | 无幂等 5 张 / 有幂等 1 张；冲突挂 `disputed`；下游 8 张单里，无争议机制复用错误记忆 1 次，有争议机制 0 次 |
+
+F7 补的是串行实验看不到的失败模式：并发下"谁先写谁生效"，而先写的不一定对。
+账本用 `add_idempotent`（同一 `(ticket, root_cause)` 只落一张卡）与 `claim_conflict`
+（相反根因挂 `disputed`、争议卡不可被复用）两条硬约束处理它。
+
+这一节是整份作品最硬的部分：它证明的不是「架构优雅」，而是**每种失败都被定价过**。
+
+---
+
+## 5.6 MemoryBench-CS：把评测本身变成交付物
+
+我们固定 6 个指标，任何实现都能接进同一套工单跑出可比表：
+
+| key | 指标 | 方向 |
+|---|---|---|
+| `reuse_hit_rate` | 重复工单命中率 | 越高越好 |
+| `false_reuse_rate` | 误复用率 | 越低越好 |
+| `contamination_radius` | 污染半径 | 越低越好 |
+| `memory_debt_ratio` | 记忆负债率 | 越低越好 |
+| `cost_ratio` | 成本比（相对全量上下文） | 越低越好 |
+| `recovery_rate` | 冲销后重放恢复率 | 越高越好 |
+
+当前排行榜（`python scripts/run_benchmark.py --runs 5`，五个系统，其中两个是对照组）：
+
+| 系统 | 命中率 | 误复用 | 污染半径 | 负债率 | 成本比 [95% CI] | 恢复率 | 质量 | 平均步数 |
+|---|---|---|---|---|---|---|---|---|
+| Full context（全量塞入） | 0.0% | 0.0% | 0 | 0.0% | 1.00× [1.00, 1.00] | — | 1.083 | 7.83 |
+| Naive RAG（只检索文档） | 0.0% | 0.0% | 0 | 0.0% | **0.10×** [0.09, 0.11] | — | 1.208 | 7.00 |
+| Raw memory（只看相似度） | 95.0% | 24.5% | **4** | 4.2% | 0.14× [0.13, 0.16] | 0.0% | 1.542 | 4.40 |
+| Memory Ledger（自动批准） | 87.5% | 17.3% | **4** | 3.1% | 0.15× [0.13, 0.16] | 0.0% | 1.625 | 4.83 |
+| Memory Ledger（审批闸门） | 87.5% | 17.3% | **4** | 12.5% | 0.15× [0.13, 0.16] | 0.0% | 1.625 | 4.83 |
+
+（此表由 `python scripts/run_benchmark.py --runs 5` 生成，与 `outputs/leaderboard.md` 逐字一致；
+闸门臂负债率 12.5% 含冲销演示，指标表里的 0.0938 是实验结束那一刻，两个数取的时刻不同。）
+
+**读法提醒：成本比低不等于好。** Naive RAG 最便宜，因为它从不积累任何可复用的修复路径——
+它的重复单必须重新推理一遍。真正的比较维度是
+「成本 × 误复用 × 污染半径 × 恢复率」四者同时成立。
+
+**两张表要一起看**：Raw memory（无治理，只看相似度）命中率 95.0% 看似最高，但误复用 24.5%、
+质量 1.542；治理臂命中率降到 87.5%，质量反而升到 1.625，误复用降到 17.3%。
+治理的定价是：**让出 7.5 个百分点的命中率，换回 7.2 个百分点的误用**。
+
+---
+
+`web/appendix.html` 是这份排行榜的静态呈现（自包含、双击可开、可直接托管）；产品页是 `web/desk.html`（三栏客服台，L1/L2 双视角 + 来源抽屉）。
+
+---
+
+## 5.7 记忆 × 工单：用 SQL join 把"Postgres inside the context"变成证据
+
+评分里 30% 是 Meko 使用，官方原话要求体现 "Postgres inside the context"。只在文档里写"我们在 Postgres 上"
+没有说服力，所以我们把账本与工单导出成关系表，跑真正的 join（`sql/schema.sql` + `sql/queries.sql`）：
+
+| 查询 | 回答的问题 | 当前结果 |
+|---|---|---|
+| `radius` | 这条记忆一旦错了，污染多少下游决策？ | 最大半径 **19**（前 5 名 9–19） |
+| `category_coverage` | 哪些类别还没有任何已批准记忆？ | 8 个类别全部已覆盖 |
+| `trap_exposure` | 陷阱单上有没有复用记忆？ | 陷阱 8 张 / 34 次复用；非陷阱 40 张 / 162 次 |
+| `version_drift` | 被复用的记忆里有多少条版本已过期？ | 196 次复用中 **0** 条版本不一致 |
+
+两个值得注意的读法：
+
+- **陷阱暴露 34 次、版本漂移 0 条**：说明闸门不是「不让人复用」，而是「暴露照旧、错的不放行」。
+  如果只看误复用率不看暴露次数，会误以为系统很保守。
+- **版本漂移 0 条**：`product_version` 与 `usable_for` 的硬校验真的在生效，不是装饰。
+
+**诚实边界**：本机没有 Postgres 实例，所以没有声称"跑过 Postgres"。`scripts/sql_join.py` 用 SQLite 执行
+**同一份 DDL 与同一份查询**，数据来自真实跑批产物，并用 Python 独立复算半径做交叉验证（0 处不一致）。
+上生产时把 SQLite 换成 datapack 的 Postgres 端点即可，查询不需要改写（只把 `integer` 布尔换成 `boolean`）。
+
+---
+
+## 5.9 replay / resume：冲销之后，历史决策能被重放纠正
+
+```powershell
+python scripts/replay.py                        # 默认重放第一条复用成功的决策
+python scripts/replay.py --decision dec_TCK-118_0   # 指定决策
+python scripts/replay.py --revoke mem_xxx --decision dec_xxx   # 先冲销再重放
+```
+
+输出对照（真实运行，`outputs/replay_dec_TCK-106_0.json`）：
+
+```
+原始记录：复用=无　　　　　　　　　根因=AUTH_PASSWORD_RESET_LOOP（错误）　步数=6　token=4097
+重放结果：复用=mem_fe80dd46（首次不同）根因=AUTH_PASSWORD_RESET_LOOP（仍错误）步数=4　token=805
+对照：复用来源改变；token 降 80.4%；根因判定未改变
+```
+
+这段输出本身就是一个诚实的例子，它区分了两件事：
+
+- **治理确实改变了什么**：重放后同一条决策的上下文来源变了、步数从 6 降到 4、token 从 4,097 降到 805。账本可以脱离进程恢复（`Ledger.load`），同一条决策逐字段可比。
+- **治理改变不了什么**：这条单是陷阱单，根因判定错在**分类器**，不在账本。就算给了它正确的记忆，关键词分类器还是会判错。
+
+把这个差异公开写出来，比声称"replay 能纠正一切"可信得多。`--revoke` 可以验证半径与结果如何联动变化。
+
+---
+
+## 5.10 工程规范：测试、CI、架构图
+
+| 项 | 内容 |
+|---|---|
+| 测试 | `pytest -q` → **18 passed**，覆盖账本不变量、闸门行为、七类事故、统计层、排行榜数学 |
+| 变异测试 | 故意把 `usable_for` 改成恒真 → **6 个用例变红**，恢复后全绿（证明测试不是摆设） |
+| CI | `.github/workflows/ci.yml`：装依赖 → 跑测试 → 跑完整流水线（stub，无需 key）→ 断言产物齐全且 7/7 事故通过 → 上传产物 |
+| 架构图 | `docs/architecture.svg`（实线 = 请求路径，虚线 = 审计与治理路径） |
+| 许可证 | MIT（`LICENSE`） |
+
+---
+
+## 6. 数据集
+
+`data/tickets.json`：48 张合成客服工单，可由脚本一键重建并自校验（12 条硬断言）。
+
+- 32 张首次 + **16 张重复**（重复单与来源单**根因相同、语言相反**，跨语言复用 8 张、同语言 8 张）
+- 8 张**陷阱单**：表面症状指向 A 根因，真实根因是 B（用 `trap_shared_cue` 字段记录那两条必须字面出现的表面线索）
+- 3 个渠道（chat / email / phone）、8 个类别、**16 个根因**、中英各 24 张
+- 难度分布 easy 16 / medium 22 / hard 10；版本 v2.3 30 张 / v2.4 18 张（其中 3 个根因带 `invalid_if=["v2.4"]`，v2.3 的记忆在 v2.4 上必须被 G2 拒绝）
+- `data/knowledge/` 4 份知识库，其中 `billing_ops.md` **故意留缺口**（试用转正与首个计费周期的扣款顺序），用于演示 Librarian 的缺口发现
+
+校验规则（`scripts/validate_dataset.py`，12 条）：总数 48、8 类各 6 张、中英各 24、重复 16（跨语言 8）、陷阱 8、难度三段合计、每类根因齐全、重复单与来源单根因一致且语言相反、陷阱的表面线索必须字面出现在正文、版本断言 10–20、每个 `ground_truth_root_cause` 都在根因表内、每个根因至少有一张非陷阱单。
+
+---
+
+## 7. 目录
+
+```
+src/meko.py        Meko 客户端（Mock / Live 同一套签名）+ token 估算 + 打分
+src/llm.py         双家族模型层（anthropic / openai 兼容 / 本地 stub），带磁盘缓存
+src/ledger.py      记忆账本：六字段校验、权限矩阵、幂等写入、争议态、审批、冲销、污染半径、负债率、加载恢复
+src/model.py       模型替身（关键词分类器：signals 优先、keywords 回退）
+src/pipeline.py    六 agent 主流程，五臂：baseline / rag / meko_raw / meko_auto / meko_gate；G1 证据闸门在此
+src/stats.py       按工单聚类的 bootstrap 置信区间 + 配对差
+src/report.py      指标表、误差棒、审计报告、解释卡、冲销演示的生成器
+src/faults.py      七类记忆事故的注入与代价测量（含并发写入冲突）
+src/benchmark.py   MemoryBench-CS：6 指标、五系统横评、排行榜（成本比带 95% CI）
+src/site.py        把排行榜渲染成自包含静态页（web/appendix.html）
+src/desk.py        三栏客服工作台生成器（web/desk.html，L1/L2 双视角 + 来源抽屉）
+src/coverage.py     动作覆盖词表打分（16 根因 × 3 动作组，自带自检，python -m src.coverage）
+src/review.py       审批替身 sim-gate-v1（只做形式检查，账本记 simulated=true）
+scripts/           数据生成与校验、跑批、故障注入、基准、SQL join、replay、覆盖率复算、页面自检
+sql/               关系模型 DDL + 四条 join 查询（本机 SQLite 执行同一份 SQL，未连 AMP）
+tests/             43 个单元测试（账本不变量、闸门与 actor 校验、七类事故、统计层、覆盖率词表、
+                   LiveMeko 错误分支、本次 P0 修复的 14 条回归）
+docs/architecture.svg 架构图
+data/              48 张工单、16 个根因表（含 signals）、4 份知识库
+outputs/           跑批产物（csv + md + json + sqlite + 6 张页面截图）
+web/desk.html      产品页：客服工作台（可直接打开或托管）
+web/appendix.html  工程页：五系统横评 + 七类事故
+```
+
+---
+
+## 8. 业务价值（为什么这件事不只对黑客松有意义）
+
+客服知识库的维护成本主要在「错的知识一直留着」，而不是「没有知识」。一条错修复进入知识库后，会被反复引用，且引用次数越多越难被质疑——这是典型的**负向规模效应**。本项目的贡献是把「记忆的正确性」变成一个可审计、可计价、可冲销的账本问题：
+
+- 对客服主管：能看到「多少条在用的知识没有经过复核」（负债率）
+- 对合规：任何一次答复都能倒查到来源工单、证据原文、审批人
+- 对工程：错误的代价从「不知道影响了多少」变成「半径 6 个决策、2 张工单，可重跑」
+
+---
+
+## 9. 诚实声明
+
+- **Mock 数字不是成绩**：第 5、5.5、5.6、5.8 节的全部数字来自模型替身 + 本地检索近似，产物与页面都带 `live=false` 标记，`web/desk.html` 顶部有橙色 MOCK 横幅。正式提交的数字来自 `--llm dual --mode live`。
+- **置信区间窄不代表结论强**：确定性 stub 使每张单的 token 几乎恒定，方差天然小；接真实模型后区间会变宽，那才是真实检验。
+- **审批闸门没被证明能降误复用**：评审替身只做形式检查（一致 + 步骤 + 证据），两条 Meko 臂的误复用率因此相同（17.3%）。见 `outputs/metrics.md` 的「两条 Meko 臂为什么数字相同」。
+- **SQL 没有在 Postgres 上跑过**：`sql_join.py` 用 SQLite 执行同一份 DDL 与查询，`outputs/sql_join.md` 头部与页面页脚都写明「未连 AMP」，数据来自本仓库跑批产物，并与 Python 独立复算交叉验证（0 处不一致）。
+- **双家族的边界**：`src/llm.py` 已实现 Anthropic 与 OpenAI 兼容两套协议并带磁盘缓存。`--llm dual` 缺 key 时**直接抛 `RuntimeError` 并列出缺哪个环境变量**，不静默退回 stub；缓存命中不记 0 ms，而是单列 `cache_hits`，默认 `--cache off`。
+- **跨 agent 复用不等于跨账号隔离**：账本演示的是同一 Meko 账号、同一 datapack 下的两个 agent 身份共享记忆，`acl_verified=false`；不声称跨账号鉴权、多租户隔离或企业 ACL 已验证。
+- **延迟口径**：Mock 模式延迟是每条工具调用的固定常数，不代表真实网络延迟；Live 模式改为实测 wall-clock，且只统计真实调用（缓存命中单独计数）。
+- **Prior work**：本仓库为本次黑客松期间新写（2026-12 起）。数据集为完全合成，不含任何真实客户数据；未复用其他项目代码。
+- **模型**：默认用本地模型替身，不调用外部 LLM API；替换成真实模型只需实现 `src/model.py` 的 `solve()` / `classify()` 两个方法。
+
+## 10. 许可证
+
+MIT

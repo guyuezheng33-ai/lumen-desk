@@ -1,0 +1,5 @@
+# 依赖（Mock 模式只需标准库 + pytest；后三个是 Live 模式与出图用的）
+pytest>=8.0
+requests>=2.31.0
+python-dotenv>=1.0.0
+matplotlib>=3.8.0

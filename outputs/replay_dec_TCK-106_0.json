@@ -1,0 +1,19 @@
+{
+  "decision_id": "dec_TCK-106_0",
+  "ticket_id": "TCK-106",
+  "before": {
+    "reused_memory": "",
+    "pred_root": "AUTH_PASSWORD_RESET_LOOP",
+    "root_correct": "0",
+    "steps": "10",
+    "tokens_total": "7811"
+  },
+  "after": {
+    "reused_memory": "mem_c84f05f9",
+    "pred_root": "AUTH_PASSWORD_RESET_LOOP",
+    "root_correct": 0,
+    "steps": 4,
+    "tokens_total": 805
+  },
+  "revoked": null
+}

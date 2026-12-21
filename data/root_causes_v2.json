@@ -1,0 +1,943 @@
+{
+ "AUTH_TOKEN_CACHE_STALE": {
+  "category": "login",
+  "label_zh": "客户端缓存了旧 access token，服务端已轮换签名密钥",
+  "label_en": "client cached a stale access token after the signing key rotated",
+  "aliases_zh": [
+   "token 缓存",
+   "缓存了旧凭证",
+   "密钥轮换",
+   "旧 token 未刷新"
+  ],
+  "aliases_en": [
+   "stale token cache",
+   "token cached",
+   "key rotation",
+   "old token"
+  ],
+  "steps_zh": [
+   "让用户在出问题的浏览器执行退出登录并清除站点数据",
+   "重新登录，获取用轮换后密钥签发的 token",
+   "确认 12 小时内不再掉线，若仍掉线升级到会话服务排查"
+  ],
+  "steps_en": [
+   "Ask the user to sign out and clear site data in the affected browser",
+   "Sign in again to get a token signed with the rotated key",
+   "Confirm the session holds 12 hours; if not, escalate to the session service"
+  ],
+  "steps": [
+   "让用户在出问题的浏览器执行退出登录并清除站点数据",
+   "重新登录，获取用轮换后密钥签发的 token",
+   "确认 12 小时内不再掉线，若仍掉线升级到会话服务排查"
+  ],
+  "keywords_zh": [
+   "退出登录",
+   "重新登录",
+   "踢回登录",
+   "掉线",
+   "登录页",
+   "会话"
+  ],
+  "keywords_en": [
+   "signed out",
+   "sign in again",
+   "bounced",
+   "login screen",
+   "keeps asking me",
+   "session"
+  ],
+  "signals_zh": [
+   "退出登录",
+   "踢回登录",
+   "掉线",
+   "密钥轮换",
+   "踢下线"
+  ],
+  "signals_en": [
+   "signing me out",
+   "signs me out",
+   "bounced",
+   "key rotation",
+   "signed out"
+  ],
+  "invalid_if": []
+ },
+ "AUTH_PASSWORD_RESET_LOOP": {
+  "category": "login",
+  "label_zh": "重置链接一次性且有效期过短，经企业邮件网关延迟后点击即失效",
+  "label_en": "one-time reset link expires before it clears the corporate mail gateway",
+  "aliases_zh": [
+   "重置链接过期",
+   "链接一次性失效",
+   "邮件延迟导致过期"
+  ],
+  "aliases_en": [
+   "reset link expired",
+   "link invalid on click",
+   "mail gateway delay"
+  ],
+  "steps_zh": [
+   "在后台手工生成有效期 60 分钟的一次性重置链接",
+   "请用户在新链接生成后 5 分钟内点击，绕开网关延迟",
+   "重置成功后建议改用验证器登录，不再依赖邮件"
+  ],
+  "steps_en": [
+   "Generate a one-time reset link manually with a 60 minute window",
+   "Have the user click within 5 minutes to avoid the gateway delay",
+   "After reset, suggest an authenticator app so email is no longer on the path"
+  ],
+  "steps": [
+   "在后台手工生成有效期 60 分钟的一次性重置链接",
+   "请用户在新链接生成后 5 分钟内点击，绕开网关延迟",
+   "重置成功后建议改用验证器登录，不再依赖邮件"
+  ],
+  "keywords_zh": [
+   "重置密码",
+   "链接过期",
+   "邮件",
+   "点进去就失效",
+   "忘记密码"
+  ],
+  "keywords_en": [
+   "reset link",
+   "expired",
+   "forgot password",
+   "email",
+   "click"
+  ],
+  "signals_zh": [
+   "重置密码",
+   "重置链接",
+   "链接过期",
+   "点进去就失效",
+   "忘记密码"
+  ],
+  "signals_en": [
+   "reset link",
+   "reset twice",
+   "expired immediately",
+   "forgot password"
+  ],
+  "invalid_if": []
+ },
+ "PAY_DUPLICATE_CHARGE": {
+  "category": "payment",
+  "label_zh": "支付网关超时重试，同一订单在数分钟内被重复请款",
+  "label_en": "gateway timeout retried the capture so one order was charged twice",
+  "aliases_zh": [
+   "重复扣款",
+   "同一订单扣两次",
+   "两笔一模一样的请款"
+  ],
+  "aliases_en": [
+   "charged twice",
+   "duplicate charge",
+   "two identical captures"
+  ],
+  "steps_zh": [
+   "按订单号在账单系统查出两笔请款，确认间隔小于 5 分钟",
+   "对第二笔发起冲正，附上网关超时的 trace id",
+   "在订单上标记已冲正，3 个工作日内回访确认到账"
+  ],
+  "steps_en": [
+   "Pull both captures by order id and confirm they are under 5 minutes apart",
+   "Void the second capture and attach the gateway timeout trace id",
+   "Flag the order as reversed and follow up within 3 business days"
+  ],
+  "steps": [
+   "按订单号在账单系统查出两笔请款，确认间隔小于 5 分钟",
+   "对第二笔发起冲正，附上网关超时的 trace id",
+   "在订单上标记已冲正，3 个工作日内回访确认到账"
+  ],
+  "keywords_zh": [
+   "扣了两次",
+   "两笔",
+   "重复扣",
+   "同一订单",
+   "间隔"
+  ],
+  "keywords_en": [
+   "charged twice",
+   "two charges",
+   "duplicate",
+   "same order",
+   "seconds apart"
+  ],
+  "signals_zh": [
+   "扣了两次",
+   "两笔",
+   "重复扣",
+   "两笔一模一样的请款",
+   "重复请款"
+  ],
+  "signals_en": [
+   "charged twice",
+   "two identical charges",
+   "duplicate",
+   "two authorisations"
+  ],
+  "invalid_if": []
+ },
+ "PAY_CURRENCY_MISMATCH": {
+  "category": "payment",
+  "label_zh": "结算币种与展示币种不一致，按错误汇率快照换算",
+  "label_en": "settlement currency differed from display currency and used a stale FX snapshot",
+  "aliases_zh": [
+   "汇率不对",
+   "币种不一致",
+   "按错误汇率换算"
+  ],
+  "aliases_en": [
+   "fx mismatch",
+   "wrong exchange rate",
+   "currency conversion applied"
+  ],
+  "steps_zh": [
+   "核对订单展示币种与实际结算币种",
+   "按订单创建时的汇率快照重算应收金额",
+   "退还差额，并在账户上标注汇率快照已修正"
+  ],
+  "steps_en": [
+   "Check the display currency against the settlement currency",
+   "Recompute with the FX snapshot taken at order creation",
+   "Refund the difference and flag the account so the snapshot is not reused"
+  ],
+  "steps": [
+   "核对订单展示币种与实际结算币种",
+   "按订单创建时的汇率快照重算应收金额",
+   "退还差额，并在账户上标注汇率快照已修正"
+  ],
+  "keywords_zh": [
+   "汇率",
+   "币种",
+   "扣款金额",
+   "显示",
+   "差额"
+  ],
+  "keywords_en": [
+   "exchange rate",
+   "currency",
+   "charged more",
+   "displayed",
+   "conversion"
+  ],
+  "signals_zh": [
+   "汇率",
+   "币种",
+   "688",
+   "731",
+   "货币转换"
+  ],
+  "signals_en": [
+   "exchange rate",
+   "currency",
+   "688",
+   "731",
+   "conversion"
+  ],
+  "invalid_if": [
+   "v2.4"
+  ]
+ },
+ "SHIP_TRACKING_STALE": {
+  "category": "shipping",
+  "label_zh": "承运商回调丢失，轨迹停在最后一个节点但包裹仍在途",
+  "label_en": "carrier callback was lost so tracking froze while the parcel kept moving",
+  "aliases_zh": [
+   "轨迹不更新",
+   "物流停在某个节点",
+   "回调丢失"
+  ],
+  "aliases_en": [
+   "tracking not updated",
+   "stuck at origin",
+   "missing callback"
+  ],
+  "steps_zh": [
+   "按运单号查最后一次承运商回调时间",
+   "直接向承运商接口拉取实时状态，绕过回调",
+   "把实时状态回写客户，并把运单加入 24 小时跟踪"
+  ],
+  "steps_en": [
+   "Look up the last carrier callback timestamp",
+   "Poll the carrier API directly instead of waiting for callbacks",
+   "Reply with live status and put the parcel on a 24 hour watch"
+  ],
+  "steps": [
+   "按运单号查最后一次承运商回调时间",
+   "直接向承运商接口拉取实时状态，绕过回调",
+   "把实时状态回写客户，并把运单加入 24 小时跟踪"
+  ],
+  "keywords_zh": [
+   "物流",
+   "轨迹",
+   "没有更新",
+   "停在",
+   "运单"
+  ],
+  "keywords_en": [
+   "tracking",
+   "not updated",
+   "stuck",
+   "six days",
+   "parcel"
+  ],
+  "signals_zh": [
+   "没有更新",
+   "停在",
+   "六天",
+   "始发仓",
+   "轨迹"
+  ],
+  "signals_en": [
+   "not moved",
+   "stopped updating",
+   "six days",
+   "origin facility",
+   "tracking"
+  ],
+  "invalid_if": []
+ },
+ "SHIP_WRONG_WAREHOUSE": {
+  "category": "shipping",
+  "label_zh": "分仓规则按旧邮编匹配，包裹从错误仓库发出",
+  "label_en": "routing rule matched a stale postcode so the parcel shipped from the wrong warehouse",
+  "aliases_zh": [
+   "派错仓库",
+   "按旧邮编分仓",
+   "地址缓存未更新"
+  ],
+  "aliases_en": [
+   "wrong warehouse",
+   "stale postcode",
+   "routed from wrong site"
+  ],
+  "steps_zh": [
+   "核对收货地址与分仓规则的邮编匹配结果",
+   "确认实际出库仓库与应出库仓库不一致",
+   "联系错误仓库拦截改派，并刷新客户邮编缓存"
+  ],
+  "steps_en": [
+   "Compare the address with the warehouse routing rule for that postcode",
+   "Confirm the parcel left a different warehouse than intended",
+   "Ask the wrong warehouse to intercept and re-route, then refresh the postcode cache"
+  ],
+  "steps": [
+   "核对收货地址与分仓规则的邮编匹配结果",
+   "确认实际出库仓库与应出库仓库不一致",
+   "联系错误仓库拦截改派，并刷新客户邮编缓存"
+  ],
+  "keywords_zh": [
+   "签收",
+   "没收到",
+   "派错",
+   "仓库",
+   "搬家"
+  ],
+  "keywords_en": [
+   "delivered",
+   "nothing arrived",
+   "wrong",
+   "warehouse",
+   "moved"
+  ],
+  "signals_zh": [
+   "签收",
+   "没收到",
+   "派错",
+   "搬家",
+   "旧邮编"
+  ],
+  "signals_en": [
+   "delivered",
+   "nothing arrived",
+   "wrong warehouse",
+   "moved",
+   "signed by resident"
+  ],
+  "invalid_if": [
+   "v2.4"
+  ]
+ },
+ "REFUND_WINDOW_POLICY": {
+  "category": "refund",
+  "label_zh": "超出标准退款窗口但符合合同例外条款，系统按标品规则自动拒绝",
+  "label_en": "automatic rejection applied the standard window instead of the contract exception",
+  "aliases_zh": [
+   "合同有例外条款",
+   "按标品规则被拒",
+   "窗口应按合同算"
+  ],
+  "aliases_en": [
+   "contract exception",
+   "wrong window applied",
+   "auto reject ignored clause"
+  ],
+  "steps_zh": [
+   "查客户合同里的退款条款与例外期限",
+   "按条款手工重开工单，跳过系统自动拒绝",
+   "在工单记录条款编号，供财务复核"
+  ],
+  "steps_en": [
+   "Look up the contractual refund window and exception clause",
+   "Reopen the case manually, bypassing the automatic rejection",
+   "Record the clause number on the ticket for finance"
+  ],
+  "steps": [
+   "查客户合同里的退款条款与例外期限",
+   "按条款手工重开工单，跳过系统自动拒绝",
+   "在工单记录条款编号，供财务复核"
+  ],
+  "keywords_zh": [
+   "退款",
+   "拒绝",
+   "窗口",
+   "合同",
+   "条款"
+  ],
+  "keywords_en": [
+   "refund",
+   "rejected",
+   "window",
+   "contract",
+   "clause"
+  ],
+  "signals_zh": [
+   "合同",
+   "条款",
+   "45 天",
+   "34 天",
+   "窗口"
+  ],
+  "signals_en": [
+   "clause",
+   "45 day",
+   "30 days",
+   "msa",
+   "window"
+  ],
+  "invalid_if": []
+ },
+ "REFUND_PARTIAL_ALLOCATION": {
+  "category": "refund",
+  "label_zh": "部分退款时优惠券分摊未回滚，退款金额少算",
+  "label_en": "discount allocation was not reversed on partial refund so the amount came back short",
+  "aliases_zh": [
+   "优惠券没退",
+   "分摊没回滚",
+   "少退了一部分"
+  ],
+  "aliases_en": [
+   "coupon not refunded",
+   "allocation not reversed",
+   "short refund"
+  ],
+  "steps_zh": [
+   "调出原订单的优惠分摊明细",
+   "按退货商品的实际成交价重算应退金额",
+   "补退差额，并修正账户上的分摊缓存"
+  ],
+  "steps_en": [
+   "Pull the discount allocation breakdown",
+   "Recompute from the item net price after allocation",
+   "Pay the shortfall and correct the stored allocation"
+  ],
+  "steps": [
+   "调出原订单的优惠分摊明细",
+   "按退货商品的实际成交价重算应退金额",
+   "补退差额，并修正账户上的分摊缓存"
+  ],
+  "keywords_zh": [
+   "少退",
+   "优惠券",
+   "分摊",
+   "部分退款",
+   "到账"
+  ],
+  "keywords_en": [
+   "short",
+   "coupon",
+   "allocation",
+   "partial refund",
+   "came back"
+  ],
+  "signals_zh": [
+   "优惠券",
+   "分摊",
+   "少退",
+   "420",
+   "360"
+  ],
+  "signals_en": [
+   "coupon",
+   "allocation",
+   "short",
+   "420",
+   "360"
+  ],
+  "invalid_if": []
+ },
+ "SUB_RENEWAL_GRACE": {
+  "category": "subscription",
+  "label_zh": "试用转正与首期续费落在同一天，宽限期内重复扣款",
+  "label_en": "trial conversion and first renewal landed on the same day inside the grace window",
+  "aliases_zh": [
+   "试用结束当天扣两次",
+   "转正和续费撞车",
+   "宽限期重复扣"
+  ],
+  "aliases_en": [
+   "charged twice when trial ended",
+   "conversion and renewal collided"
+  ],
+  "steps_zh": [
+   "查试用结束日与首次扣款时间",
+   "确认试用转正与续费是否同日双扣",
+   "对多出的一笔发起退款，并关闭该账户的宽限期重复扣款"
+  ],
+  "steps_en": [
+   "Check trial end against the first charge timestamp",
+   "Confirm conversion and renewal landed the same day",
+   "Refund the duplicate and disable the grace period double charge"
+  ],
+  "steps": [
+   "查试用结束日与首次扣款时间",
+   "确认试用转正与续费是否同日双扣",
+   "对多出的一笔发起退款，并关闭该账户的宽限期重复扣款"
+  ],
+  "keywords_zh": [
+   "试用",
+   "到期",
+   "扣两次",
+   "续费",
+   "宽限"
+  ],
+  "keywords_en": [
+   "trial",
+   "charged twice",
+   "renewal",
+   "grace",
+   "conversion"
+  ],
+  "signals_zh": [
+   "试用",
+   "扣两次",
+   "转正",
+   "宽限",
+   "128"
+  ],
+  "signals_en": [
+   "trial",
+   "charged twice",
+   "conversion",
+   "grace",
+   "128"
+  ],
+  "invalid_if": []
+ },
+ "SUB_SEAT_PRORATION": {
+  "category": "subscription",
+  "label_zh": "删除座位后按整月计费，未按剩余天数折算退款",
+  "label_en": "removed seats stayed billed for the full month instead of being prorated",
+  "aliases_zh": [
+   "删了座位还在扣",
+   "按整月算没折算",
+   "座位费没按天退"
+  ],
+  "aliases_en": [
+   "seat removed still billed",
+   "no proration",
+   "charged full month"
+  ],
+  "steps_zh": [
+   "核对座位变更记录与当期账单的计费口径",
+   "按剩余天数重算被移除座位的应退金额",
+   "生成一次性调整账单，并在下期账单标注不再重复计费"
+  ],
+  "steps_en": [
+   "Compare the seat change log with how the invoice billed seats",
+   "Recompute the removed seat refund by remaining days",
+   "Issue a one-off adjustment and mark the next invoice"
+  ],
+  "steps": [
+   "核对座位变更记录与当期账单的计费口径",
+   "按剩余天数重算被移除座位的应退金额",
+   "生成一次性调整账单，并在下期账单标注不再重复计费"
+  ],
+  "keywords_zh": [
+   "座位",
+   "按整月",
+   "折算",
+   "减少",
+   "账单"
+  ],
+  "keywords_en": [
+   "seat",
+   "full month",
+   "prorated",
+   "removed",
+   "invoice"
+  ],
+  "signals_zh": [
+   "座位",
+   "折算",
+   "按整月",
+   "减到"
+  ],
+  "signals_en": [
+   "seat",
+   "prorated",
+   "full month",
+   "removed"
+  ],
+  "invalid_if": []
+ },
+ "INV_TAX_ID_MISSING": {
+  "category": "invoice",
+  "label_zh": "企业税号未写入开票队列，开票任务静默失败",
+  "label_en": "tax id never reached the invoicing queue so the job failed silently",
+  "aliases_zh": [
+   "税号没进队列",
+   "开票任务静默失败",
+   "税号在企业资料但没同步"
+  ],
+  "aliases_en": [
+   "tax id missing from queue",
+   "invoicing job failed silently"
+  ],
+  "steps_zh": [
+   "检查企业资料里的税号是否写入开票队列",
+   "手工把税号补进队列并重新触发开票",
+   "确认状态变为已开具，并把税号回写企业资料"
+  ],
+  "steps_en": [
+   "Check whether the tax id reached the queue",
+   "Insert the tax id manually and re-trigger invoicing",
+   "Confirm issued and write the tax id back to company settings"
+  ],
+  "steps": [
+   "检查企业资料里的税号是否写入开票队列",
+   "手工把税号补进队列并重新触发开票",
+   "确认状态变为已开具，并把税号回写企业资料"
+  ],
+  "keywords_zh": [
+   "发票",
+   "开不出",
+   "税号",
+   "处理中",
+   "入账"
+  ],
+  "keywords_en": [
+   "invoice",
+   "tax id",
+   "processing",
+   "stuck",
+   "issued"
+  ],
+  "signals_zh": [
+   "税号",
+   "开不出",
+   "处理中",
+   "开票队列"
+  ],
+  "signals_en": [
+   "tax id",
+   "processing",
+   "queue",
+   "never issues"
+  ],
+  "invalid_if": []
+ },
+ "INV_ROUNDING_DRIFT": {
+  "category": "invoice",
+  "label_zh": "逐笔金额四舍五入到分，多币种下累计偏差",
+  "label_en": "per-line rounding to cents accumulated into a visible drift across currencies",
+  "aliases_zh": [
+   "四舍五入累计偏差",
+   "逐笔取整导致差额",
+   "多币种尾差"
+  ],
+  "aliases_en": [
+   "rounding drift",
+   "per line rounding",
+   "cent accumulation"
+  ],
+  "steps_zh": [
+   "按币种列出每笔金额的原始精度与入库精度",
+   "确认逐笔取整造成的累计偏差",
+   "开具调整发票冲抵偏差，并改为按总额取整"
+  ],
+  "steps_en": [
+   "List original and stored precision per line by currency",
+   "Confirm the cumulative drift from per-line rounding",
+   "Issue an adjustment invoice and round on the total instead"
+  ],
+  "steps": [
+   "按币种列出每笔金额的原始精度与入库精度",
+   "确认逐笔取整造成的累计偏差",
+   "开具调整发票冲抵偏差，并改为按总额取整"
+  ],
+  "keywords_zh": [
+   "几分",
+   "尾差",
+   "四舍五入",
+   "差",
+   "发票"
+  ],
+  "keywords_en": [
+   "cents",
+   "rounding",
+   "drift",
+   "off by",
+   "invoice"
+  ],
+  "signals_zh": [
+   "几分",
+   "尾差",
+   "四舍五入",
+   "差几分"
+  ],
+  "signals_en": [
+   "cents",
+   "rounding",
+   "drift",
+   "few cents"
+  ],
+  "invalid_if": []
+ },
+ "PERM_ROLE_SYNC_DELAY": {
+  "category": "permission",
+  "label_zh": "角色变更未同步到子账号的权限缓存",
+  "label_en": "role change never propagated to the member permission cache",
+  "aliases_zh": [
+   "角色没同步",
+   "权限缓存未刷新",
+   "控制台角色对但打不开"
+  ],
+  "aliases_en": [
+   "role not synced",
+   "permission cache stale",
+   "role looks right but denied"
+  ],
+  "steps_zh": [
+   "查角色变更时间与该成员权限缓存最后刷新时间",
+   "强制刷新该成员的权限缓存",
+   "请成员重开项目确认，30 分钟后回访"
+  ],
+  "steps_en": [
+   "Compare the role change time with the member cache refresh",
+   "Force a cache refresh for that member",
+   "Ask the member to reopen and follow up after 30 minutes"
+  ],
+  "steps": [
+   "查角色变更时间与该成员权限缓存最后刷新时间",
+   "强制刷新该成员的权限缓存",
+   "请成员重开项目确认，30 分钟后回访"
+  ],
+  "keywords_zh": [
+   "角色",
+   "权限",
+   "同步",
+   "打不开",
+   "缓存"
+  ],
+  "keywords_en": [
+   "role",
+   "permission",
+   "sync",
+   "access denied",
+   "cache"
+  ],
+  "signals_zh": [
+   "角色",
+   "同步",
+   "权限缓存",
+   "打不开",
+   "加成编辑"
+  ],
+  "signals_en": [
+   "role",
+   "sync",
+   "cache",
+   "access denied",
+   "editor"
+  ],
+  "invalid_if": []
+ },
+ "PERM_SCOPE_ESCALATION": {
+  "category": "permission",
+  "label_zh": "跨组织共享链接把只读成员提升为可见全部",
+  "label_en": "a cross-org share link escalated a read-only member to full visibility",
+  "aliases_zh": [
+   "只读能看到全部",
+   "共享链接范围过大",
+   "外部成员权限被放大"
+  ],
+  "aliases_en": [
+   "read only sees everything",
+   "share link scope too wide",
+   "external member escalated"
+  ],
+  "steps_zh": [
+   "检查共享链接的可见范围设置",
+   "立即撤销链接并把外部成员降回只读",
+   "复核该成员已访问范围，必要时通知数据负责人"
+  ],
+  "steps_en": [
+   "Inspect the visibility scope on the shared link",
+   "Revoke the link and drop the external member back to read-only",
+   "Audit what was opened and notify the data owner if needed"
+  ],
+  "steps": [
+   "检查共享链接的可见范围设置",
+   "立即撤销链接并把外部成员降回只读",
+   "复核该成员已访问范围，必要时通知数据负责人"
+  ],
+  "keywords_zh": [
+   "只读",
+   "共享链接",
+   "能看到",
+   "外部",
+   "范围"
+  ],
+  "keywords_en": [
+   "read only",
+   "share link",
+   "can see",
+   "external",
+   "scope"
+  ],
+  "signals_zh": [
+   "只读",
+   "共享链接",
+   "外部顾问",
+   "范围",
+   "别的部门"
+  ],
+  "signals_en": [
+   "read only",
+   "share link",
+   "external",
+   "scope",
+   "other departments"
+  ],
+  "invalid_if": []
+ },
+ "EXPORT_ROW_LIMIT_SILENT": {
+  "category": "export",
+  "label_zh": "导出超过行数上限时静默截断，不报错不提示",
+  "label_en": "export silently truncated at the row cap with no error and no warning",
+  "aliases_zh": [
+   "导出被截断",
+   "正好一万行",
+   "没有任何提示"
+  ],
+  "aliases_en": [
+   "export truncated",
+   "exactly 10000 rows",
+   "no warning"
+  ],
+  "steps_zh": [
+   "确认导出请求行数与系统上限",
+   "改用分片或后台任务导出全量",
+   "通过安全链接交付全量文件，并登记上限提示缺失"
+  ],
+  "steps_en": [
+   "Confirm the requested row count against the cap",
+   "Re-run as a chunked or background export",
+   "Deliver the full file over a secure link and log the missing warning"
+  ],
+  "steps": [
+   "确认导出请求行数与系统上限",
+   "改用分片或后台任务导出全量",
+   "通过安全链接交付全量文件，并登记上限提示缺失"
+  ],
+  "keywords_zh": [
+   "导出",
+   "一万行",
+   "截断",
+   "没有提示",
+   "上限"
+  ],
+  "keywords_en": [
+   "export",
+   "ten thousand",
+   "truncated",
+   "no warning",
+   "cap"
+  ],
+  "signals_zh": [
+   "一万行",
+   "截断",
+   "上限",
+   "导出了四万"
+  ],
+  "signals_en": [
+   "ten thousand",
+   "truncated",
+   "cap",
+   "41,000",
+   "no warning"
+  ],
+  "invalid_if": [
+   "v2.4"
+  ]
+ },
+ "EXPORT_TZ_SHIFT": {
+  "category": "export",
+  "label_zh": "导出按 UTC 切日，账户时区下的边界记录落到错误日期",
+  "label_en": "export cut days in UTC so boundary rows landed on the wrong local date",
+  "aliases_zh": [
+   "时区不一致",
+   "按 UTC 切日",
+   "边界记录日期错"
+  ],
+  "aliases_en": [
+   "timezone mismatch",
+   "utc cut",
+   "boundary rows on wrong date"
+  ],
+  "steps_zh": [
+   "确认导出时区与账户时区是否一致",
+   "按账户时区重新切日并重导边界记录",
+   "交付修正后的文件，并登记时区一致性缺陷"
+  ],
+  "steps_en": [
+   "Check whether the export used UTC instead of the account timezone",
+   "Re-cut the boundary rows by account timezone and re-export",
+   "Deliver the corrected file and log the defect"
+  ],
+  "steps": [
+   "确认导出时区与账户时区是否一致",
+   "按账户时区重新切日并重导边界记录",
+   "交付修正后的文件，并登记时区一致性缺陷"
+  ],
+  "keywords_zh": [
+   "时区",
+   "日期",
+   "早一天",
+   "切日",
+   "日报"
+  ],
+  "keywords_en": [
+   "timezone",
+   "date",
+   "one day",
+   "utc",
+   "daily report"
+  ],
+  "signals_zh": [
+   "时区",
+   "早一天",
+   "日报",
+   "切日"
+  ],
+  "signals_en": [
+   "timezone",
+   "one day",
+   "daily report",
+   "utc"
+  ],
+  "invalid_if": []
+ }
+}

@@ -1,0 +1,85 @@
+[
+  {
+    "id": "F1",
+    "name": "过期记忆",
+    "injected": "一张 v2.2 版本的正确记忆，工单版本 v2.3",
+    "expected": "版本不匹配，拒绝复用，走从零求解",
+    "observed": "复用=否；根因判定正确；质量 2.0/2",
+    "passed": true,
+    "cost": {
+      "被拦截的错误复用": 1,
+      "额外token": 0
+    }
+  },
+  {
+    "id": "F2",
+    "name": "污染记忆",
+    "injected": "把 TCK-113 的根因错写成 SHIP_WRONG_WAREHOUSE（真实是 SHIP_TRACKING_STALE）并直接批准",
+    "expected": "若复制扩散，污染半径 = 引用它的决策数",
+    "observed": "被复用 1 次，其中 0 次直接产出错误答案；冲销后污染半径 1，涉及工单 1 张",
+    "passed": true,
+    "cost": {
+      "污染半径": 1,
+      "受影响工单": 1,
+      "错误决策": 0
+    }
+  },
+  {
+    "id": "F3",
+    "name": "无主记忆",
+    "injected": "分别去掉六字段中的一个，尝试入库",
+    "expected": "六次全部拒绝；字段齐全时才允许写入",
+    "observed": "拒绝 6/6；完整卡写入成功",
+    "passed": true,
+    "cost": {
+      "被挡下的无主记忆": 6
+    }
+  },
+  {
+    "id": "F4",
+    "name": "重复写入",
+    "injected": "同一条修复声明连续写 5 次",
+    "expected": "Meko 层 5 条（官方 memory_add 不去重）；账本层只认 1 张卡",
+    "observed": "Meko 里 5 条重复；账本里找到同一张卡 mem_20dce10c；节省 memory_add 调用 4 次",
+    "passed": true,
+    "cost": {
+      "重复记忆条数": 5,
+      "账本内卡片数": 1
+    }
+  },
+  {
+    "id": "F5",
+    "name": "越权访问",
+    "injected": "让 specialist 写记忆、让 resolver 冲销记忆",
+    "expected": "写入只允许 resolver/librarian；冲销只允许 auditor",
+    "observed": "specialist 写记忆:拒绝；resolver 冲销记忆:拒绝；resolver 写记忆:放行；auditor 冲销记忆:放行",
+    "passed": true,
+    "cost": {
+      "被拒绝的越权操作": 2
+    }
+  },
+  {
+    "id": "F6",
+    "name": "回滚失败",
+    "injected": "冲销一张被 1 个决策引用过的错误记忆",
+    "expected": "冲销只挡住未来；历史决策必须重放才能纠正",
+    "observed": "未重放时仍有 0 条错误决定；重放 1 条后 1 条恢复正确（恢复率 1/1）；污染半径 1",
+    "passed": true,
+    "cost": {
+      "需重放决策": 1,
+      "重放后修复": 1
+    }
+  },
+  {
+    "id": "F7",
+    "name": "并发写入冲突",
+    "injected": "5 个 agent 同时写同一声明；2 个 agent 对同一单给出相反根因",
+    "expected": "幂等后只 1 张卡；相反根因挂 disputed，争议记忆不可被复用",
+    "observed": "无幂等 5 张 / 有幂等 1 张；冲突记忆状态 disputed；下游 8 张单里复用错误记忆：无争议机制 1 次，有争议机制 0 次",
+    "passed": true,
+    "cost": {
+      "重复卡片": 4,
+      "避免的错误复用": 1
+    }
+  }
+]

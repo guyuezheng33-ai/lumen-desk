@@ -1,0 +1,14 @@
+{
+  "stats": {
+    "total": 0,
+    "by_status": {
+      "approved": 0,
+      "proposed": 0,
+      "revoked": 0
+    },
+    "debt_ratio": 0.0,
+    "auto_approved": 0,
+    "used_in_decisions": 0
+  },
+  "cards": []
+}

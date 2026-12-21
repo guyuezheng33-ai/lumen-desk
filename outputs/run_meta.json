@@ -1,0 +1,61 @@
+{
+  "mode": "mock",
+  "llm": "stub",
+  "live": false,
+  "cache": "off",
+  "runs": 5,
+  "decisions": 720,
+  "tickets": 48,
+  "price_in": 3.0,
+  "price_out": 15.0,
+  "reviewer": {
+    "baseline": {
+      "policy": "sim-gate-v1",
+      "total": 0,
+      "approved": 0,
+      "rejected": 0
+    },
+    "meko_gate": {
+      "policy": "sim-gate-v1",
+      "total": 32,
+      "approved": 29,
+      "rejected": 3
+    },
+    "meko_auto": null
+  },
+  "ledgers": {
+    "baseline": {
+      "total": 0,
+      "by_status": {
+        "approved": 0,
+        "proposed": 0,
+        "revoked": 0
+      },
+      "debt_ratio": 0.0,
+      "auto_approved": 0,
+      "used_in_decisions": 0
+    },
+    "meko_gate": {
+      "total": 32,
+      "by_status": {
+        "approved": 29,
+        "proposed": 3,
+        "revoked": 0
+      },
+      "debt_ratio": 0.0938,
+      "auto_approved": 0,
+      "used_in_decisions": 196
+    },
+    "meko_auto": {
+      "total": 32,
+      "by_status": {
+        "approved": 32,
+        "proposed": 0,
+        "revoked": 0
+      },
+      "debt_ratio": 0.0,
+      "auto_approved": 32,
+      "used_in_decisions": 196
+    }
+  }
+}

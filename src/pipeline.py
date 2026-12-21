@@ -1,0 +1,318 @@
+# -*- coding: utf-8 -*-
+"""五个 agent + 两臂流水线。
+
+关键工程点：持久化当控制流。
+模型调用前后由代码固定发 conversation_create / add_message / memory_add，
+模型看不到这些函数，所以无法"忘了存"。这是本项目与"接个 MCP 就完事"的根本区别。
+"""
+import json
+
+from . import coverage
+from .ledger import MemoryCard
+from .meko import est_tokens
+
+CANON_VERSION_INVALID = "产品版本升级或接口变更时失效"
+REUSE_FLOOR = 0.34      # 低于该分数不认为"找到了可用记忆"，避免把弱命中当答案
+
+# 只喂工单上"客服看得见"的字段。ground_truth_* 是评分用的答案，任何臂都不许看到——
+# 基线把整条 ticket 直接 json.dumps 进上下文时，等于把答案抄进了 prompt。
+VISIBLE_FIELDS = ("id", "subject", "body", "lang", "channel",
+                  "category", "product_version", "customer_tier", "created_at")
+
+
+def visible_ticket(ticket):
+    """工单的可见投影：剔除 ground_truth_* 与数据集标注（is_repeat / is_trap / repeat_of）。"""
+    out = {k: ticket[k] for k in VISIBLE_FIELDS if k in ticket}
+    leaked = [k for k in out if k.startswith("ground_truth")]
+    if leaked:                      # 防御性断言：白名单本身被改坏时立刻炸，而不是悄悄泄漏
+        raise AssertionError(f"可见字段里混进了答案字段: {leaked}")
+    return out
+
+
+class Pipeline:
+    def __init__(self, meko, ledger, model, root_causes, all_knowledge_text="", approval="gate",
+                 reviewer=None):
+        self.meko = meko
+        self.ledger = ledger
+        self.model = model
+        self.rc = root_causes
+        self.corpus = all_knowledge_text
+        self.approval = approval      # gate | auto
+        # reviewer 是"人"的位置：一个可调用对象，签名 (card, ticket, agree, second) -> (approve, note)。
+        # 不传就没人批准，卡只能停在 proposed —— 审批不再是"两个模型说一致"就自动完成。
+        self.reviewer = reviewer
+        self.decision_seq = 0
+
+    def _decision_id(self, ticket_id, repeat_idx):
+        self.decision_seq += 1
+        return f"dec_{ticket_id}_{repeat_idx}"
+
+    # ------------------------------------------------------------------
+    def _evidence_agrees(self, ticket, card, category):
+        """G1 证据闸门 —— deterministic, recomputable, no model self-report.
+
+        A memory card may only be reused when both hold:
+          (a) the ticket's own classification lands on the card's root cause, and
+          (b) the ticket text carries at least one discriminating signal of that
+              root cause.
+        Traps fail (a) by construction: they are worded to look like a *different*
+        root cause, so the classifier lands elsewhere and the lookalike card is
+        refused.  Genuine repeats pass both.
+        """
+        if card is None:
+            return False
+        if category != card.root_cause:
+            return False
+        spec = self.rc.get(card.root_cause) or {}
+        sigs = list(spec.get("signals_en", [])) + list(spec.get("signals_zh", []))
+        if not sigs:
+            return True
+        text = (ticket["subject"] + " " + ticket["body"]).lower()
+        return any(s.lower() in text for s in sigs)
+
+    # ------------------------------------------------------------------
+    def run_ticket(self, ticket, arm="meko", repeat_idx=0):
+        """跑一张工单，返回一条决策记录（含指标）。"""
+        dec_id = self._decision_id(ticket["id"], repeat_idx)
+        steps = 0
+        conv = self.meko.conversation_create("triage", ticket["id"], ticket["subject"])
+        self.meko.conversation_add_message(conv, "user", ticket["body"], "triage")
+        steps += 1
+
+        ctx = None
+        arm_context = None       # 真正塞进模型输入的检索文本（Full / RAG 两臂）
+        reused = None
+        match_quality = "n/a"
+        candidates = []          # governance arms: collect first, decide after tuning
+        raw_pick = None          # ungoverned arm: first hit wins, no checks
+
+        # ---------- 检索（只有 Meko 臂做） ----------
+        if arm in ("meko_gate", "meko_auto"):
+            ctx = self.meko.context_search(ticket["subject"] + " " + ticket["body"], k=3, agent="triage")
+            steps += 1
+            match_quality = ctx.get("match_quality", "Low")
+            # 只认"已批准 + 版本匹配"的记忆
+            for score, m in ctx.get("memory", []):
+                if score < REUSE_FLOOR:
+                    continue
+                card = self.ledger.get(m["id"])
+                if card and card.usable_for(ticket["product_version"]):
+                    candidates.append(card)
+        elif arm == "meko_raw":
+            # 对照组：只按相似度取最近一条记忆，不看审批、不看版本、不去重。
+            # 这是"接个向量库就上线"的典型做法，用来量化治理缺失的代价。
+            ctx = self.meko.context_search(ticket["subject"] + " " + ticket["body"], k=3, agent="triage")
+            steps += 1
+            match_quality = ctx.get("match_quality", "Low")
+            for score, m in ctx.get("memory", []):
+                if score >= REUSE_FLOOR:
+                    raw_pick = self.ledger.get(m["id"])
+                    break
+        elif arm == "rag":
+            # 对照组：朴素 RAG，只检索知识库，完全没有记忆层
+            hits = self.meko.knowledgebase_search(ticket["subject"] + " " + ticket["body"], k=3, agent="triage")
+            steps += 1
+            # 命中内容必须真的进模型输入（下面 solve(context=...)），
+            # 不能只累加一个 est_tokens 就宣称"构造了 RAG 上下文"。
+            arm_context = "\n".join(d["text"][:900] for _, d in hits)
+
+        # ---------- 分流 ----------
+        cat_res = self.model.classify(ticket)
+        if isinstance(cat_res, tuple):
+            category, cat_conf = cat_res
+        else:
+            category, cat_conf = cat_res["category"], cat_res["confidence"]
+        steps += 1
+        self.meko.conversation_add_message(
+            conv, "assistant",
+            f"[triage] category={category} conf={cat_conf:.2f} match_quality={match_quality}",
+            "triage")
+
+        # ---------- 决定是否复用 ----------
+        if arm in ("meko_gate", "meko_auto"):
+            for card in candidates:
+                if self._evidence_agrees(ticket, card, category):
+                    reused = card
+                    break
+        elif arm == "meko_raw":
+            reused = raw_pick
+
+        llm_in = 0
+        llm_out = 0
+        llm_latency = 0.0
+        llm_calls = 0
+        llm_cache_hits = 0
+
+        def _account(sol):
+            nonlocal llm_in, llm_out, llm_latency, llm_calls, llm_cache_hits
+            llm_in += sol.get("tokens_in", 0) or 0
+            llm_out += sol.get("tokens_out", 0) or 0
+            if sol.get("latency_ms") is not None:
+                llm_latency += sol.get("latency_ms") or 0.0
+                llm_calls += 1
+            llm_cache_hits += int(bool(sol.get("cache_hit")))
+
+        # ---------- 解决 ----------
+        if arm == "baseline":
+            # 基线：把全部历史与文档塞进上下文，模型自己找。
+            # 关键：当前工单只放可见字段，绝不把 ground_truth_* 抄进 prompt。
+            arm_context = self.corpus + "\n" + json.dumps(visible_ticket(ticket), ensure_ascii=False)
+            sol = self.model.solve(ticket, family="a", context=arm_context)
+            _account(sol)
+            steps += 1
+            verify_steps = len(sol["steps"])
+            steps += verify_steps
+        else:
+            hint = reused.to_dict() if reused else None
+            sol = self.model.solve(ticket, family="a", memory_hit=hint, context=arm_context)
+            _account(sol)
+            steps += 1
+            if reused is not None:
+                # 复用已审批记忆：步骤已被验证过，不再逐条复核
+                verify_steps = 0
+                reused.record_usage(dec_id, ticket["id"])
+            else:
+                verify_steps = len(sol["steps"])
+                steps += verify_steps
+
+        # ---------- 低置信度升级 specialist ----------
+        escalated = False
+        if sol["confidence"] < 0.6 and reused is None:
+            escalated = True
+            steps += 1
+            sol = self.model.solve(ticket, family="b", context=arm_context)
+            _account(sol)
+            steps += len(sol["steps"])
+            verify_steps = len(sol["steps"])
+            self.meko.conversation_add_message(
+                conv, "assistant", f"[specialist] escalated root={sol['root_cause']}", "specialist")
+
+        self.meko.conversation_add_message(
+            conv, "assistant",
+            f"[resolver] root={sol['root_cause']} conf={sol['confidence']:.2f} steps={len(sol['steps'])}",
+            "resolver")
+
+        # ---------- 写入记忆（仅 Meko 臂，且只有新解法才写） ----------
+        card_id = None
+        review_root = None
+        review_agree = None
+        approval_actor = "none"      # none | auto | human-reviewer
+        if arm == "meko_raw" and reused is None and sol["confidence"] >= 0.5:
+            # 对照组：直接写、直接生效、不查重、不复核。
+            # 这条臂代表"接个向量库就上线"，所以它是显式的 auto 审批，
+            # 账本里会记 mode=auto，能一眼看出这不是人批的。
+            card = MemoryCard(
+                ticket_id=ticket["id"], agent="resolver",
+                symptom=ticket["subject"] + " / " + ticket["body"][:80],
+                root_cause=sol["root_cause"],
+                steps=sol["steps"],
+                evidence_conv=conv,
+                evidence_quote=ticket["body"][:100],
+                product_version=ticket["product_version"],
+                invalid_if=CANON_VERSION_INVALID,
+            )
+            self.ledger.add(card)
+            self.ledger.approve(card.id, by="auto", note="raw arm: no governance", allow_auto=True)
+            approval_actor = "auto"
+            self.meko.memory_add(card.to_dict(), "resolver")
+            steps += 1
+            card_id = card.id
+        elif arm in ("meko_gate", "meko_auto") and reused is None and sol["confidence"] >= 0.5:
+            existing = self.ledger.find(ticket["id"], sol["root_cause"])
+            if existing is not None:
+                # 同一声明已存在（可能正被拒在待审），不重复写入，也不重复烧 memory_add 额度
+                card_id = None
+            else:
+                card = MemoryCard(
+                    ticket_id=ticket["id"], agent="resolver",
+                    symptom=ticket["subject"] + " / " + ticket["body"][:80],
+                    root_cause=sol["root_cause"],
+                    steps=sol["steps"],
+                    evidence_conv=conv,
+                    evidence_quote=ticket["body"][:100],
+                    product_version=ticket["product_version"],
+                    invalid_if=CANON_VERSION_INVALID,
+                )
+                self.ledger.add(card)
+                self.meko.memory_add(card.to_dict(), "resolver")
+                steps += 1
+                card_id = card.id
+
+                # 双家族独立判断：这是**提交给人工复核的证据**，不是审批本身
+                if hasattr(self.model, "cross_check"):
+                    agree, second = self.model.cross_check(ticket, sol, context=arm_context)
+                    _account(second)
+                else:
+                    second = self.model.solve(ticket, family="b", context=arm_context)
+                    _account(second)
+                    agree = second["root_cause"] == sol["root_cause"]
+                review_root = second["root_cause"]
+                review_agree = int(agree)
+
+                if self.approval == "auto":
+                    # 显式命名的自动通道：账本里 by=auto 且 mode=auto
+                    self.ledger.approve(card.id, by="auto",
+                                        note="auto arm: no human in the loop", allow_auto=True)
+                    approval_actor = "auto"
+                    steps += 1
+                elif self.reviewer is not None:
+                    approved, note = self.reviewer(card, ticket, agree, second)
+                    if approved:
+                        self.ledger.approve(card.id, by="human-reviewer", note=note,
+                                            simulated=True)
+                        approval_actor = "human-reviewer"
+                    else:
+                        card.status = "proposed"     # 留在待审，计入记忆负债
+                        approval_actor = "human-reviewer"
+                    steps += 1
+                else:
+                    # 没有人复核 → 卡停在 proposed。绝不因为"两个模型说一致"就自动放行。
+                    card.status = "proposed"
+                    approval_actor = "none"
+                    steps += 1
+
+        # ---------- 评分 ----------
+        root_ok = sol["root_cause"] == ticket["ground_truth_root_cause"]
+        # 步骤覆盖：按关键动作词表判定（词表随数据交付，见 data/action_vocab.json），
+        # 不再用"标准答案前 6 字子串匹配"那种位置依赖的规则。
+        cov = coverage.score_steps(sol["steps"], ticket["ground_truth_root_cause"])
+        coverage_val = cov["coverage"]
+        quality = round(0.6 * (1.0 if root_ok else 0.0) + 0.4 * coverage_val, 3)
+
+        return {
+            "decision_id": dec_id,
+            "ticket_id": ticket["id"],
+            "arm": arm,
+            "repeat_idx": repeat_idx,
+            "is_repeat": ticket["is_repeat"],
+            "is_trap": ticket["is_trap"],
+            "lang": ticket["lang"],
+            "category": ticket["category"],
+            "pred_root": sol["root_cause"],
+            "truth_root": ticket["ground_truth_root_cause"],
+            "root_correct": int(root_ok),
+            "step_coverage": round(coverage_val, 3),
+            "coverage_detail": cov["detail"],
+            "pred_steps": " | ".join(sol.get("steps") or []),
+            "quality": quality,
+            "quality_0_2": round(quality * 2, 2),
+            "steps": steps,
+            "escalated": int(escalated),
+            "reused_memory": reused.id if reused else None,
+            "memory_written": card_id,
+            "review_root": review_root,
+            "review_agree": review_agree,
+            "approval_actor": approval_actor,
+            "llm_tokens_in": llm_in,
+            "llm_tokens_out": llm_out,
+            "llm_latency_ms": round(llm_latency, 1),
+            "llm_latency_calls": llm_calls,
+            "llm_cache_hits": llm_cache_hits,
+            "context_tokens": est_tokens(arm_context or ""),
+            "match_quality": match_quality,
+            "conversation_id": conv,
+            "tokens_in": 0,      # 由外部按 usage 差分填充
+            "tokens_out": 0,
+            "latency_ms": 0,
+            "cost_usd": 0.0,
+        }
