@@ -31,10 +31,14 @@ from src.model import StubModel                        # noqa: E402
 from src.llm import build_llm                          # noqa: E402
 from src.pipeline import Pipeline                      # noqa: E402
 from src.review import SimulatedReviewer                # noqa: E402
+from src import config                                 # noqa: E402
 from src import report                                 # noqa: E402
 
-PRICE_IN = 3.0     # $ / 1M input tokens
-PRICE_OUT = 15.0   # $ / 1M output tokens
+# .env 先加载（不覆盖已有环境变量），否则 `cp .env.example .env` 等于白做
+config.load_env()
+
+PRICE_IN = config.price_in()     # $ / 1M input tokens，可用 PRICE_IN_PER_1M 覆盖
+PRICE_OUT = config.price_out()   # $ / 1M output tokens，可用 PRICE_OUT_PER_1M 覆盖
 
 
 def load_data():

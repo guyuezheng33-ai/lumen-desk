@@ -8,11 +8,11 @@
 
 | memory_id | root_cause | status | downstream_decisions |
 |---|---|---|---|
-| mem_a5a6a5e6 | REFUND_WINDOW_POLICY | approved | 19 |
-| mem_45ad1411 | INV_ROUNDING_DRIFT | approved | 9 |
-| mem_466b9f27 | SUB_SEAT_PRORATION | approved | 9 |
-| mem_57e201c1 | PAY_DUPLICATE_CHARGE | approved | 9 |
-| mem_717979c2 | EXPORT_ROW_LIMIT_SILENT | approved | 9 |
+| mem_325d25e4 | REFUND_WINDOW_POLICY | approved | 19 |
+| mem_056501dc | EXPORT_ROW_LIMIT_SILENT | approved | 9 |
+| mem_0d152c62 | SHIP_WRONG_WAREHOUSE | approved | 9 |
+| mem_14527169 | PERM_SCOPE_ESCALATION | approved | 9 |
+| mem_1d64b0e6 | PAY_DUPLICATE_CHARGE | approved | 9 |
 
 ## category_coverage
 
@@ -43,6 +43,6 @@
 ## 交叉验证
 
 - 用 Python 独立复算 32 条记忆的半径，与 SQL 结果逐一比对：**0 处不一致**。
-- 全账本最大污染半径：**19**（记忆 `mem_a5a6a5e6`）。
+- 全账本最大污染半径：**19**（记忆 `mem_325d25e4`）。
 - 结论：SQL 与代码两条路径得到同一个数，说明 join 逻辑没有写错；生产侧把 SQLite 换成 datapack 的 Postgres 端点即可，查询不改。
 > 本机无 Postgres 实例，因此**没有**声称跑过 Postgres；这里验证的是查询逻辑与结果的正确性。

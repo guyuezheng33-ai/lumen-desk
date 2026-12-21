@@ -79,7 +79,7 @@ pre{background:#0e131c;border:1px solid var(--line);border-radius:10px;padding:1
 <div class="card">
 <ol>
 <li>① 谁在什么时候收到什么：triage agent 收到一张login类工单，标题「Password reset link dies before I can use it」；客户等级 free，产品版本 v2.3。</li>
-<li>② 检索到什么：命中一条已批准记忆 `mem_c84f05f9`，match_quality = High，来源工单 TCK-102（chat / en），引用原文「I clicked forgot password three times. Every email arrives, 」。</li>
+<li>② 检索到什么：命中一条已批准记忆 `mem_e8f2da65`，match_quality = High，来源工单 TCK-102（chat / en），引用原文「I clicked forgot password three times. Every email arrives, 」。</li>
 <li>③ 为什么这么判断：该记忆状态为 `approved`（已通过审批），产品版本 v2.3 与本单一致；失效条件为「产品版本升级或接口变更时失效」，当前未触发。</li>
 <li>④ 做了什么：直接复用记忆里的修复步骤，共 4 步，未升级。</li>
 <li>⑤ 代价与结果：837 token，220 ms，根因判定错误，质量分 0.0/2。</li>
@@ -94,7 +94,7 @@ pre{background:#0e131c;border:1px solid var(--line);border-radius:10px;padding:1
 <tbody><tr><td>F1 过期记忆</td><td>一张 v2.2 版本的正确记忆，工单版本 v2.3</td><td>复用=否；根因判定正确；质量 2.0/2</td><td><span class='tag g'>PASS</span></td></tr>
 <tr><td>F2 污染记忆</td><td>把 TCK-113 的根因错写成 SHIP_WRONG_WAREHOUSE（真实是 SHIP_TRACKING_STALE）并直接批准</td><td>被复用 1 次，其中 0 次直接产出错误答案；冲销后污染半径 1，涉及工单 1 张</td><td><span class='tag g'>PASS</span></td></tr>
 <tr><td>F3 无主记忆</td><td>分别去掉六字段中的一个，尝试入库</td><td>拒绝 6/6；完整卡写入成功</td><td><span class='tag g'>PASS</span></td></tr>
-<tr><td>F4 重复写入</td><td>同一条修复声明连续写 5 次</td><td>Meko 里 5 条重复；账本里找到同一张卡 mem_20dce10c；节省 memory_add 调用 4 次</td><td><span class='tag g'>PASS</span></td></tr>
+<tr><td>F4 重复写入</td><td>同一条修复声明连续写 5 次</td><td>Meko 里 5 条重复；账本里找到同一张卡 mem_feb7a3fa；节省 memory_add 调用 4 次</td><td><span class='tag g'>PASS</span></td></tr>
 <tr><td>F5 越权访问</td><td>让 specialist 写记忆、让 resolver 冲销记忆</td><td>specialist 写记忆:拒绝；resolver 冲销记忆:拒绝；resolver 写记忆:放行；auditor 冲销记忆:放行</td><td><span class='tag g'>PASS</span></td></tr>
 <tr><td>F6 回滚失败</td><td>冲销一张被 1 个决策引用过的错误记忆</td><td>未重放时仍有 0 条错误决定；重放 1 条后 1 条恢复正确（恢复率 1/1）；污染半径 1</td><td><span class='tag g'>PASS</span></td></tr>
 <tr><td>F7 并发写入冲突</td><td>5 个 agent 同时写同一声明；2 个 agent 对同一单给出相反根因</td><td>无幂等 5 张 / 有幂等 1 张；冲突记忆状态 disputed；下游 8 张单里复用错误记忆：无争议机制 1 次，有争议机制 0 次</td><td><span class='tag g'>PASS</span></td></tr></tbody></table>

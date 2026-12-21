@@ -8,7 +8,12 @@ import json
 import os
 import sys
 
-from playwright.sync_api import sync_playwright
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:  # 没装 playwright：不算失败，但要明确告诉人怎么装
+    print("SKIP: 未安装 playwright，跳过了页面行为自检（web/desk.html 本身已生成，可直接打开）。")
+    print("      安装后重跑：pip install playwright && python -m playwright install chromium")
+    raise SystemExit(3)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = "file:///" + os.path.join(ROOT, "web", "desk.html").replace("\\", "/")

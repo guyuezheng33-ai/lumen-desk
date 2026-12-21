@@ -1,0 +1,19 @@
+{
+  "decision_id": "dec_TCK-118_0",
+  "ticket_id": "TCK-118",
+  "before": {
+    "reused_memory": "",
+    "pred_root": "SHIP_TRACKING_STALE",
+    "root_correct": "1",
+    "steps": "6",
+    "tokens_total": "3929"
+  },
+  "after": {
+    "reused_memory": "mem_cbcfb01d",
+    "pred_root": "SHIP_WRONG_WAREHOUSE",
+    "root_correct": 0,
+    "steps": 4,
+    "tokens_total": 826
+  },
+  "revoked": null
+}

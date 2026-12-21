@@ -16,9 +16,11 @@ param(
 $ErrorActionPreference = "Stop"
 Set-Location -LiteralPath $PSScriptRoot
 
-Write-Host "=== 0/10 单元测试 ===" -ForegroundColor Cyan
+Write-Host "=== 0/10 单元测试 + 环境自检 ===" -ForegroundColor Cyan
 python -m pytest -q
 if ($LASTEXITCODE -ne 0) { throw "单元测试未通过，已中止" }
+python -m src.config
+if ($LASTEXITCODE -ne 0) { throw "环境自检未通过（检查 .env 格式），已中止" }
 
 Write-Host "=== 1/10 生成并校验数据集（48 张 / 16 根因 / 12 条断言）===" -ForegroundColor Cyan
 python -m scripts.build_tickets_v2
@@ -54,7 +56,12 @@ Write-Host "=== 9/10 replay 自检 + 生成客服台 + 页面行为自检 ===" -
 python scripts\replay.py
 python -m src.desk
 python scripts\check_desk.py
-if ($LASTEXITCODE -ne 0) { throw "页面行为自检未通过" }
+if ($LASTEXITCODE -eq 3) {
+    Write-Host "  [SKIP] 未安装 playwright，页面行为自检跳过（产物 web\desk.html 已生成，可直接双击打开）" -ForegroundColor Yellow
+    Write-Host "         装好再跑：pip install playwright ; python -m playwright install chromium" -ForegroundColor Yellow
+} elseif ($LASTEXITCODE -ne 0) {
+    throw "页面行为自检未通过"
+}
 
 Write-Host "=== 10/10 产出 ===" -ForegroundColor Cyan
 Get-ChildItem outputs, web -File | Select-Object Name, Length | Format-Table -AutoSize

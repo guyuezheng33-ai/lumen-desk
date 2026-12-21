@@ -68,7 +68,9 @@ conversation_create → observe(工单入库) → 调模型 → decide(记录决
 ## 3. 60 秒上手（不需要任何账号）
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt   # 若提示 pip 不存在，用 python -m pip 这条写法
+python -m playwright install chromium  # 仅页面自检需要；不装也能跑，run_all 会打 SKIP
+python -m src.config                   # 环境自检：看 .env 有没有被读到、单价是多少
 python -m scripts.build_tickets_v2     # 生成 48 张合成工单 + 16 个根因
 python -m scripts.validate_dataset     # 12 条硬断言（不通过直接中止）
 python -m src.coverage                 # 覆盖词表自检：标准答案 1.00 / 串根因 ≤0.34
@@ -87,6 +89,9 @@ Windows 一键：
 pwsh -File run_all.ps1
 ```
 
+> 上手用 `--runs 3` 只为跑通；**下文第 5 节的所有数字都取自 `--runs 5`**（`run_all.ps1` 默认也是 5）。
+> 重复次数不同，每任务 token 会差一点点（3 次：840 tok / 6.76×；5 次：832.5 tok / 6.82×），这属于采样差异，不是回归。
+
 跑完在 `outputs/` 得到四份报告：`metrics.md`（成本五列表 + 误差棒）、`audit_report.md`（治理审计）、`explain_card.md`（2 分钟解释卡）、`contamination_demo.md`（冲销与污染半径）。产品页是 `web/desk.html`，工程横评页是 `web/appendix.html`。
 
 > **Mock 模式说明**：`src/meko.py` 里的 `MockMeko` 与真实 Meko 暴露**同一套方法签名**（`conversation_create` / `conversation_add_message` / `memory_add` / `context_search` / `knowledgebase_search` / `artifact_put`），检索用「词面相似度 + 根因关键词覆盖」近似，延迟是固定常数。**这些数字只能用来验证流水线是否自洽，不能当成绩。** 正式数字必须 `--mode live` 在真实 Meko 上跑出来。
@@ -96,12 +101,15 @@ pwsh -File run_all.ps1
 ## 4. 接真实 Meko（Live 模式）
 
 ```bash
-cp .env.example .env      # 填 MEKO_API_KEY / MEKO_DATAPACK_ID
-export MEKO_API_KEY=mko_tkn_...
-export MEKO_DATAPACK_ID=dp_...
-python scripts/smoke_meko.py     # 先跑连通性自检，只跑一次，别烧额度
+cp .env.example .env      # 填 MEKO_API_KEY / MEKO_DATAPACK_ID（.env 会被自动加载）
+# Windows PowerShell 没有 export，等价写法：$env:MEKO_API_KEY="..."
+# bash/zsh 可以直接 export MEKO_API_KEY=...；已 export 的变量优先于 .env
+python -m src.config            # 先确认这两个键被读到了
+python scripts/smoke_meko.py    # 连通性自检：用跑批时同一个 LiveMeko，只跑一次，别烧额度
 python scripts/run_experiment.py --mode live --runs 1
 ```
+
+`.env` 由 `src/config.py` 解析（20 行、零依赖），**不需要 python-dotenv**；没有 `.env` 也不报错，mock 模式照跑。
 
 两个必须知道的坑：
 
@@ -257,14 +265,18 @@ python scripts/replay.py --revoke mem_xxx --decision dec_xxx   # 先冲销再重
 输出对照（真实运行，`outputs/replay_dec_TCK-106_0.json`）：
 
 ```
-原始记录：复用=无　　　　　　　　　根因=AUTH_PASSWORD_RESET_LOOP（错误）　步数=6　token=4097
-重放结果：复用=mem_fe80dd46（首次不同）根因=AUTH_PASSWORD_RESET_LOOP（仍错误）步数=4　token=805
-对照：复用来源改变；token 降 80.4%；根因判定未改变
+原始记录：复用=无　　　　　　　　　根因=AUTH_PASSWORD_RESET_LOOP（错误）　步数=10　token=7811
+重放结果：复用=mem_xxxxxxxx（首次不同）根因=AUTH_PASSWORD_RESET_LOOP（仍错误）步数=4　token=805
+对照：复用来源改变；token 降 89.7%；根因判定未改变
 ```
+
+> 记忆 id（`mem_xxxxxxxx`）是跑批时随机生成的，换一台机器重跑会得到不同的 id；
+> **应该核对的是这一行的结构，而不是照抄 id**：导入的那张卡换成了另一张、根因仍错、token 从 7,811 降到 805。
+> 自己跑时以 `outputs/replay_*.json` 为准。
 
 这段输出本身就是一个诚实的例子，它区分了两件事：
 
-- **治理确实改变了什么**：重放后同一条决策的上下文来源变了、步数从 6 降到 4、token 从 4,097 降到 805。账本可以脱离进程恢复（`Ledger.load`），同一条决策逐字段可比。
+- **治理确实改变了什么**：重放后同一条决策的上下文来源变了、步数从 10 降到 4、token 从 7,811 降到 805（降 89.7%）。账本可以脱离进程恢复（`Ledger.load`），同一条决策逐字段可比。
 - **治理改变不了什么**：这条单是陷阱单，根因判定错在**分类器**，不在账本。就算给了它正确的记忆，关键词分类器还是会判错。
 
 把这个差异公开写出来，比声称"replay 能纠正一切"可信得多。`--revoke` 可以验证半径与结果如何联动变化。
@@ -275,7 +287,7 @@ python scripts/replay.py --revoke mem_xxx --decision dec_xxx   # 先冲销再重
 
 | 项 | 内容 |
 |---|---|
-| 测试 | `pytest -q` → **18 passed**，覆盖账本不变量、闸门行为、七类事故、统计层、排行榜数学 |
+| 测试 | `python -m pytest -q` → **50 passed**，覆盖账本不变量、闸门行为、七类事故、统计层、排行榜数学、.env 对齐与审计表去重 |
 | 变异测试 | 故意把 `usable_for` 改成恒真 → **6 个用例变红**，恢复后全绿（证明测试不是摆设） |
 | CI | `.github/workflows/ci.yml`：装依赖 → 跑测试 → 跑完整流水线（stub，无需 key）→ 断言产物齐全且 7/7 事故通过 → 上传产物 |
 | 架构图 | `docs/architecture.svg`（实线 = 请求路径，虚线 = 审计与治理路径） |
@@ -290,7 +302,7 @@ python scripts/replay.py --revoke mem_xxx --decision dec_xxx   # 先冲销再重
 - 32 张首次 + **16 张重复**（重复单与来源单**根因相同、语言相反**，跨语言复用 8 张、同语言 8 张）
 - 8 张**陷阱单**：表面症状指向 A 根因，真实根因是 B（用 `trap_shared_cue` 字段记录那两条必须字面出现的表面线索）
 - 3 个渠道（chat / email / phone）、8 个类别、**16 个根因**、中英各 24 张
-- 难度分布 easy 16 / medium 22 / hard 10；版本 v2.3 30 张 / v2.4 18 张（其中 3 个根因带 `invalid_if=["v2.4"]`，v2.3 的记忆在 v2.4 上必须被 G2 拒绝）
+- 难度分布 easy 16 / medium 22 / hard 10；版本 v2.3 31 张 / v2.4 17 张（其中 3 个根因带 `invalid_if=["v2.4"]`，v2.3 的记忆在 v2.4 上必须被 G2 拒绝）
 - `data/knowledge/` 4 份知识库，其中 `billing_ops.md` **故意留缺口**（试用转正与首个计费周期的扣款顺序），用于演示 Librarian 的缺口发现
 
 校验规则（`scripts/validate_dataset.py`，12 条）：总数 48、8 类各 6 张、中英各 24、重复 16（跨语言 8）、陷阱 8、难度三段合计、每类根因齐全、重复单与来源单根因一致且语言相反、陷阱的表面线索必须字面出现在正文、版本断言 10–20、每个 `ground_truth_root_cause` 都在根因表内、每个根因至少有一张非陷阱单。
@@ -313,10 +325,11 @@ src/site.py        把排行榜渲染成自包含静态页（web/appendix.html�
 src/desk.py        三栏客服工作台生成器（web/desk.html，L1/L2 双视角 + 来源抽屉）
 src/coverage.py     动作覆盖词表打分（16 根因 × 3 动作组，自带自检，python -m src.coverage）
 src/review.py       审批替身 sim-gate-v1（只做形式检查，账本记 simulated=true）
+src/config.py       .env 解析（零依赖）+ 单价口径，python -m src.config 可自检
 scripts/           数据生成与校验、跑批、故障注入、基准、SQL join、replay、覆盖率复算、页面自检
 sql/               关系模型 DDL + 四条 join 查询（本机 SQLite 执行同一份 SQL，未连 AMP）
-tests/             43 个单元测试（账本不变量、闸门与 actor 校验、七类事故、统计层、覆盖率词表、
-                   LiveMeko 错误分支、本次 P0 修复的 14 条回归）
+tests/             50 个单元测试（账本不变量、闸门与 actor 校验、七类事故、统计层、覆盖率词表、
+                   LiveMeko 错误分支、P0 修复 14 条回归、.env 对齐与审计表去重）
 docs/architecture.svg 架构图
 data/              48 张工单、16 个根因表（含 signals）、4 份知识库
 outputs/           跑批产物（csv + md + json + sqlite + 6 张页面截图）

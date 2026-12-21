@@ -12,10 +12,10 @@
   },
   "cards": [
     {
-      "id": "mem_cff99a4d",
+      "id": "mem_d68f8f02",
       "ticket_id": "TCK-101",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "后台每隔几分钟就退出登录 / 从今天早上开始，网页版后台每隔几分钟就把我踢回登录页，可我的会话应该保持 12 小时。手机 App 完全正常，我也没改密码，这个账号只有我一个人在用。换公司电脑",
       "root_cause": "AUTH_TOKEN_CACHE_STALE",
       "steps": [
@@ -24,7 +24,7 @@
         "确认 12 小时内不再掉线，若仍掉线升级到会话服务排查"
       ],
       "evidence": {
-        "conversation_id": "conv_2d52645f",
+        "conversation_id": "conv_79b3abcf",
         "quote": "从今天早上开始，网页版后台每隔几分钟就把我踢回登录页，可我的会话应该保持 12 小时。手机 App 完全正常，我也没改密码，这个账号只有我一个人在用。换公司电脑打开也一样。"
       },
       "product_version": "v2.3",
@@ -33,7 +33,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -43,32 +43,32 @@
         {
           "decision_id": "dec_TCK-101_1",
           "ticket_id": "TCK-101",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-101_2",
           "ticket_id": "TCK-101",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-101_3",
           "ticket_id": "TCK-101",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-101_4",
           "ticket_id": "TCK-101",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_c84f05f9",
+      "id": "mem_e8f2da65",
       "ticket_id": "TCK-102",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "Reset link says expired the moment I click it / I clicked forgot password three times. Every email arrives, and every link says ",
       "root_cause": "AUTH_PASSWORD_RESET_LOOP",
       "steps": [
@@ -77,7 +77,7 @@
         "重置成功后建议改用验证器登录，不再依赖邮件"
       ],
       "evidence": {
-        "conversation_id": "conv_17c475dd",
+        "conversation_id": "conv_c6a19b36",
         "quote": "I clicked forgot password three times. Every email arrives, and every link says expired the second I"
       },
       "product_version": "v2.3",
@@ -86,7 +86,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -96,57 +96,57 @@
         {
           "decision_id": "dec_TCK-106_0",
           "ticket_id": "TCK-106",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-102_1",
           "ticket_id": "TCK-102",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-106_1",
           "ticket_id": "TCK-106",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-102_2",
           "ticket_id": "TCK-102",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-106_2",
           "ticket_id": "TCK-106",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-102_3",
           "ticket_id": "TCK-102",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-106_3",
           "ticket_id": "TCK-106",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-102_4",
           "ticket_id": "TCK-102",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-106_4",
           "ticket_id": "TCK-106",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_e73a09e7",
+      "id": "mem_d60584cc",
       "ticket_id": "TCK-103",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "只有我一个人一直被要求重新登录 / 我们团队十几个人用同一个工作区，只有我这边一直掉线，大概十来分钟就要重新登一次。我试过换浏览器、换网络、清缓存，都没用。今天上午 IT 说后端换过一波密钥，不知",
       "root_cause": "AUTH_TOKEN_CACHE_STALE",
       "steps": [
@@ -155,7 +155,7 @@
         "确认 12 小时内不再掉线，若仍掉线升级到会话服务排查"
       ],
       "evidence": {
-        "conversation_id": "conv_c5a0af47",
+        "conversation_id": "conv_f8a96cf8",
         "quote": "我们团队十几个人用同一个工作区，只有我这边一直掉线，大概十来分钟就要重新登一次。我试过换浏览器、换网络、清缓存，都没用。今天上午 IT 说后端换过一波密钥，不知道有没有关系。"
       },
       "product_version": "v2.4",
@@ -164,7 +164,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -174,32 +174,32 @@
         {
           "decision_id": "dec_TCK-103_1",
           "ticket_id": "TCK-103",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-103_2",
           "ticket_id": "TCK-103",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-103_3",
           "ticket_id": "TCK-103",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-103_4",
           "ticket_id": "TCK-103",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_d1383e48",
+      "id": "mem_3289de31",
       "ticket_id": "TCK-104",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "Dashboard keeps signing me out every few minutes / Since this morning the web dashboard throws me back to the login screen every fe",
       "root_cause": "AUTH_TOKEN_CACHE_STALE",
       "steps": [
@@ -208,7 +208,7 @@
         "确认 12 小时内不再掉线，若仍掉线升级到会话服务排查"
       ],
       "evidence": {
-        "conversation_id": "conv_7f023150",
+        "conversation_id": "conv_18549279",
         "quote": "Since this morning the web dashboard throws me back to the login screen every few minutes, even thou"
       },
       "product_version": "v2.4",
@@ -217,7 +217,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -227,32 +227,32 @@
         {
           "decision_id": "dec_TCK-104_1",
           "ticket_id": "TCK-104",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-104_2",
           "ticket_id": "TCK-104",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-104_3",
           "ticket_id": "TCK-104",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-104_4",
           "ticket_id": "TCK-104",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_2c8053ee",
+      "id": "mem_e93a7b59",
       "ticket_id": "TCK-105",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "整个团队都被踢下线，只有个别人受影响 / 今天上午开始，我们工作区里的人陆续被踢回登录页，有人十分钟一次，有人完全没事。会议马上开始，大家都很急。IT 说昨晚做过一次密钥轮换，但说是正常的运维操作。",
       "root_cause": "AUTH_TOKEN_CACHE_STALE",
       "steps": [
@@ -261,7 +261,7 @@
         "确认 12 小时内不再掉线，若仍掉线升级到会话服务排查"
       ],
       "evidence": {
-        "conversation_id": "conv_af1a592b",
+        "conversation_id": "conv_578bf2be",
         "quote": "今天上午开始，我们工作区里的人陆续被踢回登录页，有人十分钟一次，有人完全没事。会议马上开始，大家都很急。IT 说昨晚做过一次密钥轮换，但说是正常的运维操作。"
       },
       "product_version": "v2.3",
@@ -270,7 +270,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -280,32 +280,32 @@
         {
           "decision_id": "dec_TCK-105_1",
           "ticket_id": "TCK-105",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-105_2",
           "ticket_id": "TCK-105",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-105_3",
           "ticket_id": "TCK-105",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-105_4",
           "ticket_id": "TCK-105",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_57e201c1",
+      "id": "mem_1d64b0e6",
       "ticket_id": "TCK-107",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "Charged twice for one order / Our card statement shows two identical charges of 249.00 for order 88-1207, thre",
       "root_cause": "PAY_DUPLICATE_CHARGE",
       "steps": [
@@ -314,7 +314,7 @@
         "在订单上标记已冲正，3 个工作日内回访确认到账"
       ],
       "evidence": {
-        "conversation_id": "conv_c2831a2a",
+        "conversation_id": "conv_74166572",
         "quote": "Our card statement shows two identical charges of 249.00 for order 88-1207, three minutes apart. We "
       },
       "product_version": "v2.3",
@@ -323,7 +323,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -333,57 +333,57 @@
         {
           "decision_id": "dec_TCK-110_0",
           "ticket_id": "TCK-110",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-107_1",
           "ticket_id": "TCK-107",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-110_1",
           "ticket_id": "TCK-110",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-107_2",
           "ticket_id": "TCK-107",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-110_2",
           "ticket_id": "TCK-110",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-107_3",
           "ticket_id": "TCK-107",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-110_3",
           "ticket_id": "TCK-110",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-107_4",
           "ticket_id": "TCK-107",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-110_4",
           "ticket_id": "TCK-110",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_68349a88",
+      "id": "mem_4389cfe7",
       "ticket_id": "TCK-108",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "Charged more than the page showed / Checkout showed 688 but the card was charged 731. My billing address and card ar",
       "root_cause": "SUB_RENEWAL_GRACE",
       "steps": [
@@ -392,7 +392,7 @@
         "对多出的一笔发起退款，并关闭该账户的宽限期重复扣款"
       ],
       "evidence": {
-        "conversation_id": "conv_5cce015b",
+        "conversation_id": "conv_79a4210c",
         "quote": "Checkout showed 688 but the card was charged 731. My billing address and card are both local, so no "
       },
       "product_version": "v2.3",
@@ -404,10 +404,10 @@
       "disputes": []
     },
     {
-      "id": "mem_d05e3240",
+      "id": "mem_be93196b",
       "ticket_id": "TCK-109",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "Two charges three seconds apart on the same card / I paid for a single annual plan and the card shows two authorisations for 399.00",
       "root_cause": "PAY_DUPLICATE_CHARGE",
       "steps": [
@@ -416,7 +416,7 @@
         "在订单上标记已冲正，3 个工作日内回访确认到账"
       ],
       "evidence": {
-        "conversation_id": "conv_1689d9ca",
+        "conversation_id": "conv_8a3df350",
         "quote": "I paid for a single annual plan and the card shows two authorisations for 399.00, three seconds apar"
       },
       "product_version": "v2.4",
@@ -425,7 +425,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -435,57 +435,57 @@
         {
           "decision_id": "dec_TCK-111_0",
           "ticket_id": "TCK-111",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-109_1",
           "ticket_id": "TCK-109",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-111_1",
           "ticket_id": "TCK-111",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-109_2",
           "ticket_id": "TCK-109",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-111_2",
           "ticket_id": "TCK-111",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-109_3",
           "ticket_id": "TCK-109",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-111_3",
           "ticket_id": "TCK-111",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-109_4",
           "ticket_id": "TCK-109",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-111_4",
           "ticket_id": "TCK-111",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_edb3ad43",
+      "id": "mem_f7f31013",
       "ticket_id": "TCK-112",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "付款页显示的金额和卡上扣的不一样 / 结账页写的是 688，卡上扣了 731，差了 43。我不确定是汇率问题还是被多扣了一笔，订单只有一个，也只点了一次付款。麻烦帮我确认到底扣了几次。",
       "root_cause": "PAY_CURRENCY_MISMATCH",
       "steps": [
@@ -494,7 +494,7 @@
         "退还差额，并在账户上标注汇率快照已修正"
       ],
       "evidence": {
-        "conversation_id": "conv_4c041a5f",
+        "conversation_id": "conv_c7cc8b14",
         "quote": "结账页写的是 688，卡上扣了 731，差了 43。我不确定是汇率问题还是被多扣了一笔，订单只有一个，也只点了一次付款。麻烦帮我确认到底扣了几次。"
       },
       "product_version": "v2.3",
@@ -503,7 +503,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -513,32 +513,32 @@
         {
           "decision_id": "dec_TCK-112_1",
           "ticket_id": "TCK-112",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-112_2",
           "ticket_id": "TCK-112",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-112_3",
           "ticket_id": "TCK-112",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-112_4",
           "ticket_id": "TCK-112",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_76f5b1e4",
+      "id": "mem_ae0207e9",
       "ticket_id": "TCK-113",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "物流六天没有更新 / 运单 SG7741 停在“已离开始发仓”已经六天，承运商网站查也是一样。客户那边催得很紧，周五之前收不到我这边只能取消订单。能不能帮我查一下包裹到底在哪。",
       "root_cause": "SHIP_TRACKING_STALE",
       "steps": [
@@ -547,7 +547,7 @@
         "把实时状态回写客户，并把运单加入 24 小时跟踪"
       ],
       "evidence": {
-        "conversation_id": "conv_7345407d",
+        "conversation_id": "conv_fcdcf913",
         "quote": "运单 SG7741 停在“已离开始发仓”已经六天，承运商网站查也是一样。客户那边催得很紧，周五之前收不到我这边只能取消订单。能不能帮我查一下包裹到底在哪。"
       },
       "product_version": "v2.3",
@@ -556,7 +556,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -566,57 +566,57 @@
         {
           "decision_id": "dec_TCK-116_0",
           "ticket_id": "TCK-116",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-113_1",
           "ticket_id": "TCK-113",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-116_1",
           "ticket_id": "TCK-116",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-113_2",
           "ticket_id": "TCK-113",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-116_2",
           "ticket_id": "TCK-116",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-113_3",
           "ticket_id": "TCK-113",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-116_3",
           "ticket_id": "TCK-116",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-113_4",
           "ticket_id": "TCK-113",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-116_4",
           "ticket_id": "TCK-116",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_8a3d9e9b",
+      "id": "mem_0d152c62",
       "ticket_id": "TCK-114",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "Marked delivered but nothing arrived / Tracking says delivered yesterday afternoon, signed by resident. I was at the of",
       "root_cause": "SHIP_WRONG_WAREHOUSE",
       "steps": [
@@ -625,7 +625,7 @@
         "联系错误仓库拦截改派，并刷新客户邮编缓存"
       ],
       "evidence": {
-        "conversation_id": "conv_00644b11",
+        "conversation_id": "conv_53ff4d4c",
         "quote": "Tracking says delivered yesterday afternoon, signed by resident. I was at the office all day and nob"
       },
       "product_version": "v2.3",
@@ -634,7 +634,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -644,57 +644,57 @@
         {
           "decision_id": "dec_TCK-118_0",
           "ticket_id": "TCK-118",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-114_1",
           "ticket_id": "TCK-114",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-118_1",
           "ticket_id": "TCK-118",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-114_2",
           "ticket_id": "TCK-114",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-118_2",
           "ticket_id": "TCK-118",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-114_3",
           "ticket_id": "TCK-114",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-118_3",
           "ticket_id": "TCK-118",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-114_4",
           "ticket_id": "TCK-114",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-118_4",
           "ticket_id": "TCK-118",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_3a60e0f3",
+      "id": "mem_80facb2a",
       "ticket_id": "TCK-115",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "包裹一直卡在始发仓没有动静 / 下单第五天了，物流一直显示在始发仓，没扫描记录。打承运商电话说系统里就是这样。我这单是给客户的活动物料，再不到就要赔违约金了。",
       "root_cause": "SHIP_TRACKING_STALE",
       "steps": [
@@ -703,7 +703,7 @@
         "把实时状态回写客户，并把运单加入 24 小时跟踪"
       ],
       "evidence": {
-        "conversation_id": "conv_3447bec6",
+        "conversation_id": "conv_2849eab5",
         "quote": "下单第五天了，物流一直显示在始发仓，没扫描记录。打承运商电话说系统里就是这样。我这单是给客户的活动物料，再不到就要赔违约金了。"
       },
       "product_version": "v2.4",
@@ -712,7 +712,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -722,32 +722,32 @@
         {
           "decision_id": "dec_TCK-115_1",
           "ticket_id": "TCK-115",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-115_2",
           "ticket_id": "TCK-115",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-115_3",
           "ticket_id": "TCK-115",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-115_4",
           "ticket_id": "TCK-115",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_302f154d",
+      "id": "mem_5216ed7c",
       "ticket_id": "TCK-117",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "运单号在始发仓就不动了 / 运单一直显示在始发仓，已经五天了，承运商那边也查不到新记录。客户活动下周开始，这批物料不到我们就得赔钱，麻烦优先处理。",
       "root_cause": "SHIP_TRACKING_STALE",
       "steps": [
@@ -756,7 +756,7 @@
         "把实时状态回写客户，并把运单加入 24 小时跟踪"
       ],
       "evidence": {
-        "conversation_id": "conv_73dfdcdf",
+        "conversation_id": "conv_50f3ad59",
         "quote": "运单一直显示在始发仓，已经五天了，承运商那边也查不到新记录。客户活动下周开始，这批物料不到我们就得赔钱，麻烦优先处理。"
       },
       "product_version": "v2.3",
@@ -765,7 +765,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -775,32 +775,32 @@
         {
           "decision_id": "dec_TCK-117_1",
           "ticket_id": "TCK-117",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-117_2",
           "ticket_id": "TCK-117",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-117_3",
           "ticket_id": "TCK-117",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-117_4",
           "ticket_id": "TCK-117",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_a5a6a5e6",
+      "id": "mem_325d25e4",
       "ticket_id": "TCK-119",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "Refund rejected because I am four days late / I asked for a refund 34 days after delivery and got an automatic rejection. Our ",
       "root_cause": "REFUND_WINDOW_POLICY",
       "steps": [
@@ -809,7 +809,7 @@
         "在工单记录条款编号，供财务复核"
       ],
       "evidence": {
-        "conversation_id": "conv_c121f616",
+        "conversation_id": "conv_b64e1d21",
         "quote": "I asked for a refund 34 days after delivery and got an automatic rejection. Our contract has a 45 da"
       },
       "product_version": "v2.4",
@@ -818,7 +818,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -828,107 +828,107 @@
         {
           "decision_id": "dec_TCK-121_0",
           "ticket_id": "TCK-121",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-122_0",
           "ticket_id": "TCK-122",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-123_0",
           "ticket_id": "TCK-123",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-119_1",
           "ticket_id": "TCK-119",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-121_1",
           "ticket_id": "TCK-121",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-122_1",
           "ticket_id": "TCK-122",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-123_1",
           "ticket_id": "TCK-123",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-119_2",
           "ticket_id": "TCK-119",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-121_2",
           "ticket_id": "TCK-121",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-122_2",
           "ticket_id": "TCK-122",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-123_2",
           "ticket_id": "TCK-123",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-119_3",
           "ticket_id": "TCK-119",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-121_3",
           "ticket_id": "TCK-121",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-122_3",
           "ticket_id": "TCK-122",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-123_3",
           "ticket_id": "TCK-123",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-119_4",
           "ticket_id": "TCK-119",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-121_4",
           "ticket_id": "TCK-121",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-122_4",
           "ticket_id": "TCK-122",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-123_4",
           "ticket_id": "TCK-123",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_f61f9d80",
+      "id": "mem_e38f203e",
       "ticket_id": "TCK-120",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "部分退款少退了六十块 / 订单里三件商品退了一件，页面说退 420，实际到账 360。我下单时用了满减券，是不是券的钱没算进去？这不是钱多少的问题，是你们的算法有问题。",
       "root_cause": "REFUND_PARTIAL_ALLOCATION",
       "steps": [
@@ -937,7 +937,7 @@
         "补退差额，并修正账户上的分摊缓存"
       ],
       "evidence": {
-        "conversation_id": "conv_75bf76e1",
+        "conversation_id": "conv_f34c77c3",
         "quote": "订单里三件商品退了一件，页面说退 420，实际到账 360。我下单时用了满减券，是不是券的钱没算进去？这不是钱多少的问题，是你们的算法有问题。"
       },
       "product_version": "v2.3",
@@ -946,7 +946,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -956,32 +956,32 @@
         {
           "decision_id": "dec_TCK-120_1",
           "ticket_id": "TCK-120",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-120_2",
           "ticket_id": "TCK-120",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-120_3",
           "ticket_id": "TCK-120",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-120_4",
           "ticket_id": "TCK-120",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_3cabf2ad",
+      "id": "mem_6c4b379c",
       "ticket_id": "TCK-124",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "退款金额不对，少了一大截 / 我退了三件里的一件，页面说退 420，到账只有 360。我用了满减券，怀疑是券没按比例退回来。金额不对就是不对，请不要跟我说什么窗口期。",
       "root_cause": "REFUND_WINDOW_POLICY",
       "steps": [
@@ -990,7 +990,7 @@
         "在工单记录条款编号，供财务复核"
       ],
       "evidence": {
-        "conversation_id": "conv_7d90c29c",
+        "conversation_id": "conv_6d82b986",
         "quote": "我退了三件里的一件，页面说退 420，到账只有 360。我用了满减券，怀疑是券没按比例退回来。金额不对就是不对，请不要跟我说什么窗口期。"
       },
       "product_version": "v2.3",
@@ -1002,10 +1002,10 @@
       "disputes": []
     },
     {
-      "id": "mem_458f59c8",
+      "id": "mem_620a02fb",
       "ticket_id": "TCK-125",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "Call transcript: two charges the day the trial ended / [agent] Thanks for holding. [caller] My trial ended on the 3rd and I see two 19.",
       "root_cause": "SUB_RENEWAL_GRACE",
       "steps": [
@@ -1014,7 +1014,7 @@
         "对多出的一笔发起退款，并关闭该账户的宽限期重复扣款"
       ],
       "evidence": {
-        "conversation_id": "conv_88aba111",
+        "conversation_id": "conv_ff78c439",
         "quote": "[agent] Thanks for holding. [caller] My trial ended on the 3rd and I see two 19.00 charges the same "
       },
       "product_version": "v2.3",
@@ -1023,7 +1023,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1033,32 +1033,32 @@
         {
           "decision_id": "dec_TCK-125_1",
           "ticket_id": "TCK-125",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-125_2",
           "ticket_id": "TCK-125",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-125_3",
           "ticket_id": "TCK-125",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-125_4",
           "ticket_id": "TCK-125",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_466b9f27",
+      "id": "mem_f6a59043",
       "ticket_id": "TCK-126",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "删掉两个座位后这个月还是按五个收 / 本月 8 号我把团队从 5 个座位减到 3 个，账单出来还是按 5 个收的，没有按剩余天数折算。我们跟财务对不上账，麻烦把多收的部分按天算清楚退回来。",
       "root_cause": "SUB_SEAT_PRORATION",
       "steps": [
@@ -1067,7 +1067,7 @@
         "生成一次性调整账单，并在下期账单标注不再重复计费"
       ],
       "evidence": {
-        "conversation_id": "conv_27c05a4d",
+        "conversation_id": "conv_4b3e64af",
         "quote": "本月 8 号我把团队从 5 个座位减到 3 个，账单出来还是按 5 个收的，没有按剩余天数折算。我们跟财务对不上账，麻烦把多收的部分按天算清楚退回来。"
       },
       "product_version": "v2.3",
@@ -1076,7 +1076,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1086,57 +1086,57 @@
         {
           "decision_id": "dec_TCK-130_0",
           "ticket_id": "TCK-130",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-126_1",
           "ticket_id": "TCK-126",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-130_1",
           "ticket_id": "TCK-130",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-126_2",
           "ticket_id": "TCK-126",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-130_2",
           "ticket_id": "TCK-130",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-126_3",
           "ticket_id": "TCK-126",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-130_3",
           "ticket_id": "TCK-130",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-126_4",
           "ticket_id": "TCK-126",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-130_4",
           "ticket_id": "TCK-130",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_cab4ad2e",
+      "id": "mem_ede29889",
       "ticket_id": "TCK-127",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "Charged twice on conversion day / My 14 day trial expired yesterday. Today there are two charges of 128 on my card",
       "root_cause": "PAY_DUPLICATE_CHARGE",
       "steps": [
@@ -1145,7 +1145,7 @@
         "在订单上标记已冲正，3 个工作日内回访确认到账"
       ],
       "evidence": {
-        "conversation_id": "conv_e8bb73cb",
+        "conversation_id": "conv_b3c362dc",
         "quote": "My 14 day trial expired yesterday. Today there are two charges of 128 on my card, a few seconds apar"
       },
       "product_version": "v2.4",
@@ -1157,10 +1157,10 @@
       "disputes": []
     },
     {
-      "id": "mem_b22cdc34",
+      "id": "mem_ed2bef7e",
       "ticket_id": "TCK-128",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "试用结束当天被扣了两次 / 试用昨天到期，今天卡上出现两笔 128，间隔几秒。我只有一个工作区，没有加座位，也没有升级套餐。这两笔到底哪一笔是正常的，能不能先把多的一笔退掉。",
       "root_cause": "SUB_RENEWAL_GRACE",
       "steps": [
@@ -1169,7 +1169,7 @@
         "对多出的一笔发起退款，并关闭该账户的宽限期重复扣款"
       ],
       "evidence": {
-        "conversation_id": "conv_cccd0af8",
+        "conversation_id": "conv_6d35c697",
         "quote": "试用昨天到期，今天卡上出现两笔 128，间隔几秒。我只有一个工作区，没有加座位，也没有升级套餐。这两笔到底哪一笔是正常的，能不能先把多的一笔退掉。"
       },
       "product_version": "v2.3",
@@ -1178,7 +1178,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1188,32 +1188,32 @@
         {
           "decision_id": "dec_TCK-128_1",
           "ticket_id": "TCK-128",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-128_2",
           "ticket_id": "TCK-128",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-128_3",
           "ticket_id": "TCK-128",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-128_4",
           "ticket_id": "TCK-128",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_add35dc4",
+      "id": "mem_45d29432",
       "ticket_id": "TCK-129",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "Two charges seconds apart on trial conversion / Trial ended yesterday, card was charged 128 twice within seconds. Single workspa",
       "root_cause": "SUB_RENEWAL_GRACE",
       "steps": [
@@ -1222,7 +1222,7 @@
         "对多出的一笔发起退款，并关闭该账户的宽限期重复扣款"
       ],
       "evidence": {
-        "conversation_id": "conv_5590093a",
+        "conversation_id": "conv_5a89fbab",
         "quote": "Trial ended yesterday, card was charged 128 twice within seconds. Single workspace, no seat changes,"
       },
       "product_version": "v2.3",
@@ -1231,7 +1231,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1241,32 +1241,32 @@
         {
           "decision_id": "dec_TCK-129_1",
           "ticket_id": "TCK-129",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-129_2",
           "ticket_id": "TCK-129",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-129_3",
           "ticket_id": "TCK-129",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-129_4",
           "ticket_id": "TCK-129",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_7324d733",
+      "id": "mem_2964b6e9",
       "ticket_id": "TCK-131",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "Invoice stuck in processing for a week / We submitted the billing request last Monday. Status still says processing. Our ",
       "root_cause": "INV_TAX_ID_MISSING",
       "steps": [
@@ -1275,7 +1275,7 @@
         "确认状态变为已开具，并把税号回写企业资料"
       ],
       "evidence": {
-        "conversation_id": "conv_53af16ac",
+        "conversation_id": "conv_a8a2d84c",
         "quote": "We submitted the billing request last Monday. Status still says processing. Our tax id is on file un"
       },
       "product_version": "v2.4",
@@ -1284,7 +1284,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1294,57 +1294,57 @@
         {
           "decision_id": "dec_TCK-133_0",
           "ticket_id": "TCK-133",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-131_1",
           "ticket_id": "TCK-131",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-133_1",
           "ticket_id": "TCK-133",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-131_2",
           "ticket_id": "TCK-131",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-133_2",
           "ticket_id": "TCK-133",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-131_3",
           "ticket_id": "TCK-131",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-133_3",
           "ticket_id": "TCK-133",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-131_4",
           "ticket_id": "TCK-131",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-133_4",
           "ticket_id": "TCK-133",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_45ad1411",
+      "id": "mem_56cf2a47",
       "ticket_id": "TCK-132",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "十二张发票每张都差几分钱 / 我们对了一下去年的十二张发票，每张跟订单金额都差几分到一角，加起来差了快十块。金额不大，但审计要求账实一致，麻烦说明原因并给出调整方案。",
       "root_cause": "INV_ROUNDING_DRIFT",
       "steps": [
@@ -1353,7 +1353,7 @@
         "开具调整发票冲抵偏差，并改为按总额取整"
       ],
       "evidence": {
-        "conversation_id": "conv_5aec92d1",
+        "conversation_id": "conv_d0e82c82",
         "quote": "我们对了一下去年的十二张发票，每张跟订单金额都差几分到一角，加起来差了快十块。金额不大，但审计要求账实一致，麻烦说明原因并给出调整方案。"
       },
       "product_version": "v2.3",
@@ -1362,7 +1362,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1372,57 +1372,57 @@
         {
           "decision_id": "dec_TCK-136_0",
           "ticket_id": "TCK-136",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-132_1",
           "ticket_id": "TCK-132",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-136_1",
           "ticket_id": "TCK-136",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-132_2",
           "ticket_id": "TCK-132",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-136_2",
           "ticket_id": "TCK-136",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-132_3",
           "ticket_id": "TCK-132",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-136_3",
           "ticket_id": "TCK-136",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-132_4",
           "ticket_id": "TCK-132",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-136_4",
           "ticket_id": "TCK-136",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_f02b56bd",
+      "id": "mem_09562069",
       "ticket_id": "TCK-134",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "发票一直开不出来，状态卡在处理中 / 我们在后台提交了开票申请，状态一直停在“处理中”，已经五天了。税号在企业资料里填过，财务这个月要入账，麻烦尽快。上次客服让我重新填一遍，我填了还是没动静。",
       "root_cause": "INV_TAX_ID_MISSING",
       "steps": [
@@ -1431,7 +1431,7 @@
         "确认状态变为已开具，并把税号回写企业资料"
       ],
       "evidence": {
-        "conversation_id": "conv_040dad1b",
+        "conversation_id": "conv_0d01f7f4",
         "quote": "我们在后台提交了开票申请，状态一直停在“处理中”，已经五天了。税号在企业资料里填过，财务这个月要入账，麻烦尽快。上次客服让我重新填一遍，我填了还是没动静。"
       },
       "product_version": "v2.3",
@@ -1440,7 +1440,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1450,32 +1450,32 @@
         {
           "decision_id": "dec_TCK-134_1",
           "ticket_id": "TCK-134",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-134_2",
           "ticket_id": "TCK-134",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-134_3",
           "ticket_id": "TCK-134",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-134_4",
           "ticket_id": "TCK-134",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_db3fb5b5",
+      "id": "mem_bee2b062",
       "ticket_id": "TCK-135",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "每张发票都跟订单总额差几分钱 / 我们核对了去年的十二张发票，每张都跟订单总额差几分到一角，加起来差了快十块。审计要求账实一致，请说明原因并给一个能一次冲平的调整方案。",
       "root_cause": "INV_ROUNDING_DRIFT",
       "steps": [
@@ -1484,7 +1484,7 @@
         "开具调整发票冲抵偏差，并改为按总额取整"
       ],
       "evidence": {
-        "conversation_id": "conv_aa38a9cf",
+        "conversation_id": "conv_7a5c2ecd",
         "quote": "我们核对了去年的十二张发票，每张都跟订单总额差几分到一角，加起来差了快十块。审计要求账实一致，请说明原因并给一个能一次冲平的调整方案。"
       },
       "product_version": "v2.4",
@@ -1493,7 +1493,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1503,32 +1503,32 @@
         {
           "decision_id": "dec_TCK-135_1",
           "ticket_id": "TCK-135",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-135_2",
           "ticket_id": "TCK-135",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-135_3",
           "ticket_id": "TCK-135",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-135_4",
           "ticket_id": "TCK-135",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_b3d5e413",
+      "id": "mem_5c416917",
       "ticket_id": "TCK-137",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "New teammate cannot open the project / I added Sarah as an editor two hours ago. She still gets a permission error on t",
       "root_cause": "PERM_ROLE_SYNC_DELAY",
       "steps": [
@@ -1537,7 +1537,7 @@
         "请成员重开项目确认，30 分钟后回访"
       ],
       "evidence": {
-        "conversation_id": "conv_204781e2",
+        "conversation_id": "conv_5bfce6df",
         "quote": "I added Sarah as an editor two hours ago. She still gets a permission error on the shared project. R"
       },
       "product_version": "v2.4",
@@ -1546,7 +1546,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1556,57 +1556,57 @@
         {
           "decision_id": "dec_TCK-139_0",
           "ticket_id": "TCK-139",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-137_1",
           "ticket_id": "TCK-137",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-139_1",
           "ticket_id": "TCK-139",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-137_2",
           "ticket_id": "TCK-137",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-139_2",
           "ticket_id": "TCK-139",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-137_3",
           "ticket_id": "TCK-137",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-139_3",
           "ticket_id": "TCK-139",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-137_4",
           "ticket_id": "TCK-137",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-139_4",
           "ticket_id": "TCK-139",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_e12b9023",
+      "id": "mem_14527169",
       "ticket_id": "TCK-138",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "只读成员能看到全部数据 / 我们把一个看板链接分享给了外部顾问，设的是只读。结果他不仅能看，还能看到其他部门的数据。这个权限范围明显不对，请立刻处理并告诉我们他到底看到了什么。",
       "root_cause": "PERM_SCOPE_ESCALATION",
       "steps": [
@@ -1615,7 +1615,7 @@
         "复核该成员已访问范围，必要时通知数据负责人"
       ],
       "evidence": {
-        "conversation_id": "conv_87585020",
+        "conversation_id": "conv_1a7925db",
         "quote": "我们把一个看板链接分享给了外部顾问，设的是只读。结果他不仅能看，还能看到其他部门的数据。这个权限范围明显不对，请立刻处理并告诉我们他到底看到了什么。"
       },
       "product_version": "v2.3",
@@ -1624,7 +1624,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1634,57 +1634,57 @@
         {
           "decision_id": "dec_TCK-142_0",
           "ticket_id": "TCK-142",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-138_1",
           "ticket_id": "TCK-138",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-142_1",
           "ticket_id": "TCK-142",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-138_2",
           "ticket_id": "TCK-138",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-142_2",
           "ticket_id": "TCK-142",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-138_3",
           "ticket_id": "TCK-138",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-142_3",
           "ticket_id": "TCK-142",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-138_4",
           "ticket_id": "TCK-138",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-142_4",
           "ticket_id": "TCK-142",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_be20e01c",
+      "id": "mem_9e9f4cdc",
       "ticket_id": "TCK-140",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "新同事加了编辑还是打不开共享项目 / 我两小时前把同事加成了编辑，她打开共享项目还是提示权限不足。重新邀请也没用。管理员说控制台里角色是对的。我们下午就要一起改方案，比较急。",
       "root_cause": "PERM_ROLE_SYNC_DELAY",
       "steps": [
@@ -1693,7 +1693,7 @@
         "请成员重开项目确认，30 分钟后回访"
       ],
       "evidence": {
-        "conversation_id": "conv_8984f3b6",
+        "conversation_id": "conv_845bb7b4",
         "quote": "我两小时前把同事加成了编辑，她打开共享项目还是提示权限不足。重新邀请也没用。管理员说控制台里角色是对的。我们下午就要一起改方案，比较急。"
       },
       "product_version": "v2.3",
@@ -1702,7 +1702,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1712,32 +1712,32 @@
         {
           "decision_id": "dec_TCK-140_1",
           "ticket_id": "TCK-140",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-140_2",
           "ticket_id": "TCK-140",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-140_3",
           "ticket_id": "TCK-140",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-140_4",
           "ticket_id": "TCK-140",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_036be52d",
+      "id": "mem_f24927da",
       "ticket_id": "TCK-141",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "Access denied three hours after role assignment / Two members were given editor three hours ago. Both still get access denied. Con",
       "root_cause": "PERM_ROLE_SYNC_DELAY",
       "steps": [
@@ -1746,7 +1746,7 @@
         "请成员重开项目确认，30 分钟后回访"
       ],
       "evidence": {
-        "conversation_id": "conv_68f01242",
+        "conversation_id": "conv_4ca26545",
         "quote": "Two members were given editor three hours ago. Both still get access denied. Console shows the role."
       },
       "product_version": "v2.3",
@@ -1755,7 +1755,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1765,32 +1765,32 @@
         {
           "decision_id": "dec_TCK-141_1",
           "ticket_id": "TCK-141",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-141_2",
           "ticket_id": "TCK-141",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-141_3",
           "ticket_id": "TCK-141",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-141_4",
           "ticket_id": "TCK-141",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_c9b437cf",
+      "id": "mem_056501dc",
       "ticket_id": "TCK-143",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "CSV export is missing the last rows / I exported 41,000 rows and the file has exactly 10,000. No error, no warning, th",
       "root_cause": "EXPORT_ROW_LIMIT_SILENT",
       "steps": [
@@ -1799,7 +1799,7 @@
         "通过安全链接交付全量文件，并登记上限提示缺失"
       ],
       "evidence": {
-        "conversation_id": "conv_514ebd38",
+        "conversation_id": "conv_ff55031a",
         "quote": "I exported 41,000 rows and the file has exactly 10,000. No error, no warning, the download just fini"
       },
       "product_version": "v2.3",
@@ -1808,7 +1808,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1818,57 +1818,57 @@
         {
           "decision_id": "dec_TCK-145_0",
           "ticket_id": "TCK-145",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-143_1",
           "ticket_id": "TCK-143",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-145_1",
           "ticket_id": "TCK-145",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-143_2",
           "ticket_id": "TCK-143",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-145_2",
           "ticket_id": "TCK-145",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-143_3",
           "ticket_id": "TCK-143",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-145_3",
           "ticket_id": "TCK-145",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-143_4",
           "ticket_id": "TCK-143",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-145_4",
           "ticket_id": "TCK-145",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_ed2bcba1",
+      "id": "mem_cdbfaf33",
       "ticket_id": "TCK-144",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "导出的日报日期整体错了一天 / 每天早上导出的日报，日期总是比系统里显示的早一天，昨晚十一点以后的数据被算到前天。我们按这份报表给门店结算，错一天就是几万块的事。",
       "root_cause": "EXPORT_TZ_SHIFT",
       "steps": [
@@ -1877,7 +1877,7 @@
         "交付修正后的文件，并登记时区一致性缺陷"
       ],
       "evidence": {
-        "conversation_id": "conv_d0f4d00e",
+        "conversation_id": "conv_3fc39dd1",
         "quote": "每天早上导出的日报，日期总是比系统里显示的早一天，昨晚十一点以后的数据被算到前天。我们按这份报表给门店结算，错一天就是几万块的事。"
       },
       "product_version": "v2.3",
@@ -1886,7 +1886,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1896,57 +1896,57 @@
         {
           "decision_id": "dec_TCK-148_0",
           "ticket_id": "TCK-148",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-144_1",
           "ticket_id": "TCK-144",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-148_1",
           "ticket_id": "TCK-148",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-144_2",
           "ticket_id": "TCK-144",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-148_2",
           "ticket_id": "TCK-148",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-144_3",
           "ticket_id": "TCK-144",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-148_3",
           "ticket_id": "TCK-148",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-144_4",
           "ticket_id": "TCK-144",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-148_4",
           "ticket_id": "TCK-148",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:51+00:00"
         }
       ],
       "revocations": [],
       "disputes": []
     },
     {
-      "id": "mem_717979c2",
+      "id": "mem_65e6471a",
       "ticket_id": "TCK-146",
       "agent": "resolver",
-      "created_at": "2026-12-21T02:11:04+00:00",
+      "created_at": "2026-12-21T02:35:49+00:00",
       "symptom": "导出的表格只有一万行，没有任何提示 / 我导出了四万多条记录，下载下来的文件正好一万行，没有任何提示。这个数据是要交给审计的，缺了不行。之前也遇到过，当时以为是自己筛选条件写错了。",
       "root_cause": "EXPORT_ROW_LIMIT_SILENT",
       "steps": [
@@ -1955,7 +1955,7 @@
         "通过安全链接交付全量文件，并登记上限提示缺失"
       ],
       "evidence": {
-        "conversation_id": "conv_14238eb6",
+        "conversation_id": "conv_9457e0c6",
         "quote": "我导出了四万多条记录，下载下来的文件正好一万行，没有任何提示。这个数据是要交给审计的，缺了不行。之前也遇到过，当时以为是自己筛选条件写错了。"
       },
       "product_version": "v2.4",
@@ -1964,7 +1964,7 @@
       "approvals": [
         {
           "by": "human-reviewer",
-          "at": "2026-12-21T02:11:04+00:00",
+          "at": "2026-12-21T02:35:49+00:00",
           "note": "simulated reviewer sim-gate-v1: 通过（双家族一致、步骤与证据齐备）",
           "mode": "human",
           "simulated": true
@@ -1974,47 +1974,47 @@
         {
           "decision_id": "dec_TCK-147_0",
           "ticket_id": "TCK-147",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:49+00:00"
         },
         {
           "decision_id": "dec_TCK-146_1",
           "ticket_id": "TCK-146",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-147_1",
           "ticket_id": "TCK-147",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-146_2",
           "ticket_id": "TCK-146",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-147_2",
           "ticket_id": "TCK-147",
-          "at": "2026-12-21T02:11:04+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-146_3",
           "ticket_id": "TCK-146",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-147_3",
           "ticket_id": "TCK-147",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:50+00:00"
         },
         {
           "decision_id": "dec_TCK-146_4",
           "ticket_id": "TCK-146",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:51+00:00"
         },
         {
           "decision_id": "dec_TCK-147_4",
           "ticket_id": "TCK-147",
-          "at": "2026-12-21T02:11:05+00:00"
+          "at": "2026-12-21T02:35:51+00:00"
         }
       ],
       "revocations": [],

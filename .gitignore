@@ -1,6 +1,24 @@
+# ---- Python ----
 __pycache__/
 *.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# ---- 凭据 ----
+# .env 里是 API key，永不入库；.env.example 是模板，必须入库
 .env
-outputs/*.png
+.env.*
+!.env.example
+
+# ---- 产物 ----
+# 跑批产物要入库（评委要看证据），但缓存不要。
+# 注意：截图在 outputs/shots/ 下，是证据的一部分，必须入库；
+# 以前这里写过 `outputs/*.png`，实际只匹配 outputs 根目录、从不生效，容易误导，已删。
 outputs/.cache/
+
+# ---- 系统 ----
 .DS_Store
+Thumbs.db

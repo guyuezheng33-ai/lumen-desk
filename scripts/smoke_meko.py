@@ -1,89 +1,103 @@
 # -*- coding: utf-8 -*-
-"""Meko 连通性自检（P0 门槛）
+"""Meko 连通性自检（P0 门槛）。
 
 拿到 API key 后**第一件事**跑这个，别急着写业务代码。
 
-它会依次验证：
-1. key 能否通过鉴权（记得必须带 User-Agent，否则官方服务会拒）；
-2. datapack 能否列出；
-3. conversation_create / add_message 能否写入；
-4. memory_add 能否写入；
-5. context_search 能否召回；
-6. 把本次用量打印出来，方便和 Settings > Usage 对账。
+它直接复用 `src/meko.py` 的 `LiveMeko`——也就是跑批时用的同一个客户端，
+不是另写一套 REST 调用。这样自检通过 = 业务代码能用；端点或工具名不对，
+改 `LiveMeko.ENDPOINT` 与 `TOOL_MAP` 两处，脚本不用动。
 
-用法：
+依次验证：
+1. 鉴权（`Authorization: Bearer` + `User-Agent`，两者缺一都会被拒）；
+2. `conversation_create` 能否落一个会话；
+3. `conversation_add_message` / `memory_add` 能否写入；
+4. `context_search` 能否召回刚写的内容；
+5. 打印本次 token 用量与逐步延迟，方便和 Settings > Usage 对账。
+
+用法（先 export 或写进 .env，二者都被读取）：
     $env:MEKO_API_KEY="mko_tkn_..."
     $env:MEKO_DATAPACK_ID="<你的 datapack id>"
     python scripts/smoke_meko.py
 
 注意：每跑一次都会消耗免费额度（turn / search / memory add）。
-免费额度是**终身一次性、不重置**的，所以这个脚本只跑一遍，通过了就别反复跑。
+免费额度是**终身一次性、不重置、删数据不返还**的，所以这个脚本只跑一次。
 """
-import json
 import os
 import sys
-import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-BASE = "https://api.mekodata.ai/api/v1"
+from src import config                    # noqa: E402
+from src.meko import LiveMeko, MekoError   # noqa: E402
+
+config.load_env()
+
+PROBE = "冒烟测试：订单 A123 扣款两次，客户要求退款。"
 
 
 def main():
-    import requests
-
     key = os.environ.get("MEKO_API_KEY")
     dp = os.environ.get("MEKO_DATAPACK_ID")
     if not key or not dp:
-        print("缺 MEKO_API_KEY 或 MEKO_DATAPACK_ID，先设环境变量。")
-        return 1
+        print("缺 MEKO_API_KEY 或 MEKO_DATAPACK_ID。")
+        print("可以 export，也可以写进仓库根的 .env（本脚本会读）。")
+        print("返回码 2 = 没配凭据（不是连通性问题）；返回码 1 = 配了凭据但某步失败。")
+        return 2
 
-    h = {"Authorization": f"Bearer {key}",
-         "User-Agent": "contextcon-ledger/0.1 (smoke test)",
-         "Content-Type": "application/json"}
+    print(f"端点：{LiveMeko.ENDPOINT}")
+    print(f"datapack：{dp[:8]}…   key：{key[:6]}…")
+    meko = LiveMeko(key, dp)
     steps = []
 
-    def call(name, method, path, payload=None):
-        url = f"{BASE}{path}"
-        t0 = time.time()
-        r = requests.request(method, url, json=payload, headers=h, timeout=60) \
-            if method != "GET" else requests.get(url, headers=h, timeout=60)
-        ms = (time.time() - t0) * 1000
-        ok = r.status_code < 400
-        steps.append({"step": name, "status": r.status_code, "ok": ok, "ms": round(ms, 1)})
-        print(f"[{'OK ' if ok else 'FAIL'}] {name:<22} HTTP {r.status_code}  {ms:.0f}ms")
-        if not ok:
-            print("      body:", r.text[:400])
-            return None
+    def step(name, fn):
         try:
-            return r.json()
-        except Exception:
-            return {}
+            out = fn()
+            steps.append((name, "OK", ""))
+            print(f"[OK ] {name}")
+            return out
+        except MekoError as e:
+            steps.append((name, "FAIL", f"{type(e).__name__}: {str(e)[:180]}"))
+            print(f"[FAIL] {name} -> {type(e).__name__}: {str(e)[:300]}")
+            return None
 
-    call("list datapacks", "GET", "/datapacks")
-    conv = call("conversation_create", "POST", f"/datapacks/{dp}/conversations",
-                {"title": "smoke-test", "metadata": {"agent": "triage"}})
-    conv_id = (conv or {}).get("id")
-    if not conv_id:
-        print("\n拿不到 conversation id，后面的写入测试跳过。字段名请对照 openapi.json 核对。")
-        print(json.dumps(steps, ensure_ascii=False, indent=2))
+    conv = step("conversation_create",
+                lambda: meko.conversation_create("triage", "SMOKE-1", "smoke test"))
+    # LiveMeko.conversation_create 直接返回 id 字符串（官方也可能包一层 dict，两种都兜住）
+    conv_id = conv if isinstance(conv, str) else ((conv or {}).get("id") or (conv or {}).get("conversation_id"))
+
+    if conv_id:
+        step("conversation_add_message",
+             lambda: meko.conversation_add_message(conv_id, "user", PROBE, agent="triage"))
+    else:
+        print("拿不到 conversation id —— 先核对 TOOL_MAP 里 conversation_create 的返回字段。")
+
+    step("memory_add", lambda: meko.memory_add({
+        "ticket_id": "SMOKE-1", "agent": "resolver", "symptom": PROBE,
+        "root_cause": "PAY_DOUBLE_CHARGE", "steps": ["发起冲正", "补发确认邮件"],
+        "evidence_conv": conv_id or "", "evidence_quote": PROBE,
+        "product_version": "v2.3", "invalid_if": "smoke test only",
+    }, agent="resolver"))
+
+    hits = step("context_search", lambda: meko.context_search(PROBE, k=3, agent="triage"))
+    if isinstance(hits, dict):
+        mem = hits.get("memory") or []
+        kb = hits.get("knowledge") or []
+        print(f"      memory {len(mem)} 条 / knowledge {len(kb)} 条；match_quality={hits.get('match_quality')}")
+
+    print("\n用量：", meko.usage_summary())
+    print("\n逐步结果：")
+    for name, status, err in steps:
+        print(f"  {status:<4} {name:<26} {err}")
+
+    bad = [s for s in steps if s[1] == "FAIL"]
+    if bad:
+        print(f"\n{len(bad)} 步失败。最常见原因：端点路径不对 / 工具名不同 / key 与 datapack 不匹配。")
+        print("依次检查 `src/meko.py` 的 LiveMeko.ENDPOINT 与 TOOL_MAP，再跑一次。")
         return 1
-
-    call("conversation_add_message", "POST", f"/datapacks/{dp}/conversations/{conv_id}/messages",
-         {"role": "user", "content": "冒烟测试：客户说订单 A123 扣款两次。"})
-    call("memory_add", "POST", f"/datapacks/{dp}/memory",
-         {"content": "冒烟测试记忆：订单重复扣款通常由支付回调重试导致",
-          "metadata": {"root_cause": "PAY_DOUBLE_CHARGE", "product_version": "v2.3",
-                       "source": "smoke-test"}})
-    call("context_search", "POST", f"/datapacks/{dp}/search/context",
-         {"query": "订单扣款两次", "limit_per_source": 3})
-
-    print("\n用量核对（拿这个和门户 Settings > Usage 比）：")
-    print(json.dumps(steps, ensure_ascii=False, indent=2))
-    print("\n全部通过就说明 P0 门槛 G1 达成，可以进 48 张工单的正式跑批。")
+    print("\n全部通过。现在可以跑：python scripts/run_experiment.py --mode live --llm dual --runs 1")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

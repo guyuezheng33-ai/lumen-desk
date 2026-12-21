@@ -241,14 +241,28 @@ def build_metrics(rows, meta):
 def build_audit(rows, meko, ledger, tickets_by_id):
     """10 条决策的结构化走查 + 从 trace 生成的审计报告。"""
     picked = []
+    seen = set()
+
+    def take(rs, n):
+        """按组取 n 条，按 decision_id 去重——陷阱单本身也可能是重复单，
+        旧写法会把同一条决策同时算进两组，表里出现重复行、总条数还不满 10。"""
+        for r in rs:
+            if len(picked) >= 10 or n <= 0:
+                return
+            if r["decision_id"] in seen:
+                continue
+            seen.add(r["decision_id"])
+            picked.append(r)
+            n -= 1
+
     reused = [r for r in rows if r["arm"] == "meko_gate" and r["reused_memory"]]
     normal = [r for r in rows if r["arm"] == "meko_gate" and not r["reused_memory"] and not r["escalated"]]
     traps = [r for r in rows if r["arm"] == "meko_gate" and r["is_trap"]]
     esc = [r for r in rows if r["arm"] == "meko_gate" and r["escalated"]]
     for group, n in ((normal, 3), (reused, 3), (traps, 2), (esc, 1)):
-        picked.extend(group[:n])
-    # 再补一条"被冲销记忆相关"的决策，若不足 10 条
-    picked = picked[:10]
+        take(group, n)
+    # 不足 10 条就从未入选的 gate 决策里补齐（保持去重）
+    take([r for r in rows if r["arm"] == "meko_gate"], 10 - len(picked))
 
     lines = ["# 审计报告（Challenge 07）", ""]
     lines.append("本报告由 trace 数据自动生成，不手工排版。每条决策固定五个字段：谁收到什么、检索到什么、"

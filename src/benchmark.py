@@ -146,7 +146,7 @@ def to_markdown(data):
             f"{s['detail']['quality_0_2']}/2 | {s['detail']['mean_steps']} |")
     lines.append("")
     lines.append("> 成本比后的区间是按**工单聚类**的 bootstrap 95% 置信区间（2000 次重采样，固定种子）。"
-                 "同一张工单重复 10 次不是 10 个独立样本，因此不能对决策独立重采样。")
+                 f"同一张工单重复跑 {data['runs']} 次不等于 {data['runs']} 个独立样本，因此不能对决策独立重采样。")
     lines.append("")
     lines.append("> 读法提醒：**成本比低不等于好**。朴素 RAG 最便宜，因为它从不积累任何可复用的修复路径；"
                  "它的重复单必须重新推理一遍（看平均步数）。真正的比较维度是"
