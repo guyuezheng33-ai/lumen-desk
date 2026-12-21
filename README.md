@@ -344,6 +344,8 @@ python scripts/run_holdout.py --mode live --llm dual --runs 2    # 有 key 后�
 
 举证链示例：`mem_0a250693`（`INV_TAX_ID_MISSING`）由 `resolver` 在 TCK-131 写入，随后被 `dec_TCK-133_0/1/2` 以 `triage` 身份命中。
 
+> `memory_id`、决策 id 由每次跑批重新生成（uuid4），示例值只保证与当次 `outputs/shared_memory.md` 一致；数量与结论（10 条卡 / 50 次跨工单命中）在固定数据集与固定 seed 下稳定，换数据集会变。
+
 ```powershell
 python scripts/shared_memory.py       # 生成 outputs/shared_memory.md|json
 python -m pytest -q tests/test_shared_memory.py   # 6 条断言：可复算、身份未变、trace 双身份
