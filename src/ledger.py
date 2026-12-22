@@ -14,6 +14,13 @@ def now_iso():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def _major(version):
+    """'v2.3' -> 'v2'；解析不了就返回空串（宁可判 blocked，也不猜）。"""
+    if not version or not isinstance(version, str):
+        return ""
+    return version.split(".")[0].strip().lower()
+
+
 class MemoryCard:
     """一条修复记忆。字段设计对应官方 30% 里的 memory + artifacts + traces 三块。"""
 
@@ -67,7 +74,27 @@ class MemoryCard:
 
     def usable_for(self, product_version):
         """过期判断：版本不符直接不可用，这一条挡掉最常见的复用事故。"""
-        return self.status == "approved" and product_version == self.product_version
+        return self.version_match(product_version) in ("exact", "cross_minor")
+
+    def version_match(self, product_version):
+        """版本关系三态，而不是布尔。
+
+        现实里的重复工单经常发生在一次小版本升级之后（本项目 16 组重复对里 10 组跨 v2.3/v2.4）。
+        一刀切"版本不符不可用"会把这类真实重复全部拒掉，等于宣称系统只在大版本不变时才有用；
+        反过来无条件放行，则是拿 v2.3 的修复去回答 v2.4 的客户。
+
+        所以这里分三态：
+          exact       —— 版本完全一致，正常复用；
+          cross_minor —— 同一主版本、次版本不同，允许复用但**必须加严**（见 pipeline：证据门槛翻倍 + 记一步复核）；
+          blocked     —— 跨主版本，或卡片未批准，直接拒绝。
+        """
+        if self.status != "approved":
+            return "blocked"
+        if product_version == self.product_version:
+            return "exact"
+        if _major(product_version) and _major(product_version) == _major(self.product_version):
+            return "cross_minor"
+        return "blocked"
 
     def record_usage(self, decision_id, ticket_id):
         self.usage.append({"decision_id": decision_id, "ticket_id": ticket_id, "at": now_iso()})

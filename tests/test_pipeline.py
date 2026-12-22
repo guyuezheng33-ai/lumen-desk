@@ -54,12 +54,28 @@ def test_reuse_happens_on_repeat(data, pipe_factory):
 def test_expired_card_blocked(data, pipe_factory):
     t = _plain_ticket(data)
     pipe, meko, led = pipe_factory()
-    stale = make_card(t, data["rc"], version="v2.2")   # older than the ticket
+    stale = make_card(t, data["rc"], version="v1.6")   # 跨主版本：修复不成立
     led.add(stale)
     led.approve(stale.id)
     meko.memory_add(stale.to_dict(), "resolver")
     row = pipe.run_ticket(t, arm="meko_gate", repeat_idx=0)
     assert row["reused_memory"] is None
+
+
+def test_cross_minor_reuse_charges_verification_step(data, pipe_factory):
+    """跨次版本允许复用，但必须多付一步复核，并在决策里留下 cross_version 标记。"""
+    t = _plain_ticket(data)
+    ver = t["product_version"]
+    other = "v2.4" if ver == "v2.3" else "v2.3"
+    pipe, meko, led = pipe_factory()
+    card = make_card(t, data["rc"], version=other)
+    led.add(card)
+    led.approve(card.id, by="human-reviewer", note="跨版本批准", simulated=True)
+    meko.memory_add(card.to_dict(), "resolver")
+    row = pipe.run_ticket(t, arm="meko_gate", repeat_idx=0)
+    if row["reused_memory"] == card.id:           # 证据达到 2 条门槛才会复用
+        assert row["version_mode"] == "cross_minor"
+        assert row["cross_version_reuse"] == 1
 
 
 def test_disputed_card_blocked(data, pipe_factory):

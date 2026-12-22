@@ -19,11 +19,22 @@ def test_missing_field_rejected():
         card(invalid_if=None)
 
 
-def test_version_mismatch_not_usable():
+def test_version_three_state():
+    """版本不是布尔：同版本 exact、同主版本 cross_minor、跨主版本 blocked。
+
+    现实里重复工单常常跨一次小版本升级（本项目 16 组重复对里 10 组如此）。
+    三态的意义：跨次版本可以复用，但必须走加严路径（pipeline 里证据 2 条 + 记一步复核）；
+    跨主版本的修复不能拿来用，直接拒绝。
+    """
     c = card()
+    assert c.version_match("v2.3") == "blocked"   # 未批准 → 任何版本都不可用
     c.approve("human")
+    assert c.version_match("v2.3") == "exact"
+    assert c.version_match("v2.4") == "cross_minor"
+    assert c.version_match("v1.9") == "blocked"
     assert c.usable_for("v2.3") is True
-    assert c.usable_for("v2.4") is False      # 过期即不可用
+    assert c.usable_for("v2.4") is True
+    assert c.usable_for("v1.9") is False
 
 
 def test_disputed_is_not_usable():

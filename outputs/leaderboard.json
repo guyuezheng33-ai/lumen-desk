@@ -59,11 +59,11 @@
       "memory_debt_ratio": 0.0,
       "detail": {
         "runs": 180,
-        "tokens_per_task": 4838.6,
-        "cost_usd": 2.8158,
-        "quality_0_2": 1.0,
-        "root_acc": 0.5,
-        "mean_steps": 8.22
+        "tokens_per_task": 7788.3,
+        "cost_usd": 4.4123,
+        "quality_0_2": 1.444,
+        "root_acc": 0.722,
+        "mean_steps": 7.89
       },
       "recovery_rate": null,
       "cost_ratio": 1.0,
@@ -81,83 +81,83 @@
       "memory_debt_ratio": 0.0,
       "detail": {
         "runs": 180,
-        "tokens_per_task": 565.5,
-        "cost_usd": 0.4524,
-        "quality_0_2": 1.056,
-        "root_acc": 0.528,
+        "tokens_per_task": 1039.2,
+        "cost_usd": 0.7122,
+        "quality_0_2": 1.556,
+        "root_acc": 0.778,
         "mean_steps": 7
       },
       "recovery_rate": null,
-      "cost_ratio": 0.117,
+      "cost_ratio": 0.133,
       "cost_ci": [
-        0.106,
-        0.13
+        0.119,
+        0.151
       ]
     },
     {
       "system": "Raw memory（只看相似度）",
       "arm": "meko_raw",
       "reuse_hit_rate": 0.96,
-      "false_reuse_rate": 0.269,
+      "false_reuse_rate": 0.179,
       "contamination_radius": 4,
-      "memory_debt_ratio": 0.05,
+      "memory_debt_ratio": 0.0556,
       "detail": {
         "runs": 180,
-        "tokens_per_task": 812.6,
-        "cost_usd": 0.5905,
-        "quality_0_2": 1.5,
-        "root_acc": 0.75,
-        "mean_steps": 4.44
+        "tokens_per_task": 1180.6,
+        "cost_usd": 0.7899,
+        "quality_0_2": 1.667,
+        "root_acc": 0.833,
+        "mean_steps": 4.62
       },
       "recovery_rate": 0.0,
-      "cost_ratio": 0.168,
+      "cost_ratio": 0.152,
       "cost_ci": [
-        0.153,
-        0.187
+        0.136,
+        0.171
       ]
     },
     {
       "system": "Memory Ledger（自动批准）",
       "arm": "meko_auto",
-      "reuse_hit_rate": 0.86,
-      "false_reuse_rate": 0.233,
-      "contamination_radius": 4,
-      "memory_debt_ratio": 0.0385,
+      "reuse_hit_rate": 0.96,
+      "false_reuse_rate": 0.033,
+      "contamination_radius": 5,
+      "memory_debt_ratio": 0.0476,
       "detail": {
         "runs": 180,
-        "tokens_per_task": 830.7,
-        "cost_usd": 0.6119,
-        "quality_0_2": 1.556,
-        "root_acc": 0.778,
-        "mean_steps": 4.88
+        "tokens_per_task": 1189.1,
+        "cost_usd": 0.804,
+        "quality_0_2": 1.889,
+        "root_acc": 0.944,
+        "mean_steps": 4.91
       },
-      "recovery_rate": 0.0,
-      "cost_ratio": 0.172,
+      "recovery_rate": 1.0,
+      "cost_ratio": 0.153,
       "cost_ci": [
-        0.156,
-        0.19
+        0.137,
+        0.172
       ]
     },
     {
       "system": "Memory Ledger（审批闸门）",
       "arm": "meko_gate",
-      "reuse_hit_rate": 0.86,
-      "false_reuse_rate": 0.233,
-      "contamination_radius": 4,
-      "memory_debt_ratio": 0.1154,
+      "reuse_hit_rate": 0.96,
+      "false_reuse_rate": 0.033,
+      "contamination_radius": 0,
+      "memory_debt_ratio": 0.0476,
       "detail": {
         "runs": 180,
-        "tokens_per_task": 830.7,
-        "cost_usd": 0.6119,
-        "quality_0_2": 1.556,
-        "root_acc": 0.778,
-        "mean_steps": 4.88
+        "tokens_per_task": 1189.1,
+        "cost_usd": 0.804,
+        "quality_0_2": 1.889,
+        "root_acc": 0.944,
+        "mean_steps": 4.91
       },
-      "recovery_rate": 0.0,
-      "cost_ratio": 0.172,
+      "recovery_rate": null,
+      "cost_ratio": 0.153,
       "cost_ci": [
-        0.156,
-        0.19
+        0.137,
+        0.172
       ]
     }
   ]

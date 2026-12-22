@@ -20,9 +20,9 @@
     },
     "meko_gate": {
       "policy": "sim-gate-v1",
-      "total": 26,
-      "approved": 24,
-      "rejected": 2
+      "total": 21,
+      "approved": 20,
+      "rejected": 1
     },
     "meko_auto": null
   },
@@ -39,26 +39,26 @@
       "used_in_decisions": 0
     },
     "meko_gate": {
-      "total": 26,
+      "total": 21,
       "by_status": {
-        "approved": 24,
-        "proposed": 2,
+        "approved": 20,
+        "proposed": 1,
         "revoked": 0
       },
-      "debt_ratio": 0.0769,
+      "debt_ratio": 0.0476,
       "auto_approved": 0,
-      "used_in_decisions": 146
+      "used_in_decisions": 151
     },
     "meko_auto": {
-      "total": 26,
+      "total": 21,
       "by_status": {
-        "approved": 26,
+        "approved": 21,
         "proposed": 0,
         "revoked": 0
       },
       "debt_ratio": 0.0,
-      "auto_approved": 26,
-      "used_in_decisions": 146
+      "auto_approved": 21,
+      "used_in_decisions": 151
     }
   }
 }

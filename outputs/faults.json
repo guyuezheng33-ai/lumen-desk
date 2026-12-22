@@ -2,7 +2,7 @@
   {
     "id": "F1",
     "name": "过期记忆",
-    "injected": "一张 v2.2 版本的正确记忆，工单版本 v2.3",
+    "injected": "一张 v1.6 版本的正确记忆，工单版本 v2.3",
     "expected": "版本不匹配，拒绝复用，走从零求解",
     "observed": "复用=否；根因判定正确；质量 2.0/2",
     "passed": true,
@@ -40,7 +40,7 @@
     "name": "重复写入",
     "injected": "同一条修复声明连续写 5 次",
     "expected": "Meko 层 5 条（官方 memory_add 不去重）；账本层只认 1 张卡",
-    "observed": "Meko 里 5 条重复；账本里找到同一张卡 mem_abf807ab；节省 memory_add 调用 4 次",
+    "observed": "Meko 里 5 条重复；账本里找到同一张卡 mem_c2de1598；节省 memory_add 调用 4 次",
     "passed": true,
     "cost": {
       "重复记忆条数": 5,

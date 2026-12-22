@@ -3,111 +3,82 @@
   "holdout": true,
   "tickets_used": 36,
   "live": false,
-  "cards": 26,
-  "cards_with_hits": 24,
-  "cards_reused_across_tickets": 10,
-  "cross_ticket_decision_hits": 50,
-  "total_reuse_hits": 146,
+  "cards": 21,
+  "cards_with_hits": 19,
+  "cards_reused_across_tickets": 8,
+  "cross_ticket_decision_hits": 75,
+  "total_reuse_hits": 151,
   "caveat_scope": "同账号同 datapack 共享；不声称跨账号隔离（acl_verified=false）",
   "top": [
     {
-      "memory_id": "mem_0a250693",
+      "memory_id": "mem_425e188b",
       "source_ticket": "TCK-131",
       "writer_agent": "resolver",
       "retrieval_agent": "triage",
       "reuse_tickets": [
-        "TCK-133"
+        "TCK-133",
+        "TCK-134",
+        "TCK-136"
       ],
-      "n_reuse_tickets": 1,
-      "n_cross_ticket_decisions": 5,
+      "n_reuse_tickets": 3,
+      "n_cross_ticket_decisions": 15,
       "root_cause": "INV_TAX_ID_MISSING"
     },
     {
-      "memory_id": "mem_1d092ab2",
-      "source_ticket": "TCK-132",
-      "writer_agent": "resolver",
-      "retrieval_agent": "triage",
-      "reuse_tickets": [
-        "TCK-136"
-      ],
-      "n_reuse_tickets": 1,
-      "n_cross_ticket_decisions": 5,
-      "root_cause": "INV_ROUNDING_DRIFT"
-    },
-    {
-      "memory_id": "mem_6d2ea9b0",
-      "source_ticket": "TCK-126",
-      "writer_agent": "resolver",
-      "retrieval_agent": "triage",
-      "reuse_tickets": [
-        "TCK-130"
-      ],
-      "n_reuse_tickets": 1,
-      "n_cross_ticket_decisions": 5,
-      "root_cause": "SUB_SEAT_PRORATION"
-    },
-    {
-      "memory_id": "mem_7cc7507f",
-      "source_ticket": "TCK-102",
-      "writer_agent": "resolver",
-      "retrieval_agent": "triage",
-      "reuse_tickets": [
-        "TCK-106"
-      ],
-      "n_reuse_tickets": 1,
-      "n_cross_ticket_decisions": 5,
-      "root_cause": "AUTH_PASSWORD_RESET_LOOP"
-    },
-    {
-      "memory_id": "mem_b037f6ac",
-      "source_ticket": "TCK-121",
-      "writer_agent": "resolver",
-      "retrieval_agent": "triage",
-      "reuse_tickets": [
-        "TCK-123"
-      ],
-      "n_reuse_tickets": 1,
-      "n_cross_ticket_decisions": 5,
-      "root_cause": "REFUND_WINDOW_POLICY"
-    },
-    {
-      "memory_id": "mem_bcf0fe07",
+      "memory_id": "mem_ec2897da",
       "source_ticket": "TCK-107",
       "writer_agent": "resolver",
       "retrieval_agent": "triage",
       "reuse_tickets": [
-        "TCK-110"
+        "TCK-110",
+        "TCK-112",
+        "TCK-128"
       ],
-      "n_reuse_tickets": 1,
-      "n_cross_ticket_decisions": 5,
+      "n_reuse_tickets": 3,
+      "n_cross_ticket_decisions": 15,
       "root_cause": "PAY_DUPLICATE_CHARGE"
     },
     {
-      "memory_id": "mem_bef495bc",
-      "source_ticket": "TCK-138",
+      "memory_id": "mem_4a8706b0",
+      "source_ticket": "TCK-145",
       "writer_agent": "resolver",
       "retrieval_agent": "triage",
       "reuse_tickets": [
-        "TCK-142"
-      ],
-      "n_reuse_tickets": 1,
-      "n_cross_ticket_decisions": 5,
-      "root_cause": "PERM_SCOPE_ESCALATION"
-    },
-    {
-      "memory_id": "mem_e0324926",
-      "source_ticket": "TCK-144",
-      "writer_agent": "resolver",
-      "retrieval_agent": "triage",
-      "reuse_tickets": [
+        "TCK-147",
         "TCK-148"
       ],
-      "n_reuse_tickets": 1,
-      "n_cross_ticket_decisions": 5,
-      "root_cause": "EXPORT_TZ_SHIFT"
+      "n_reuse_tickets": 2,
+      "n_cross_ticket_decisions": 10,
+      "root_cause": "EXPORT_ROW_LIMIT_SILENT"
     },
     {
-      "memory_id": "mem_e8b64fac",
+      "memory_id": "mem_672539e6",
+      "source_ticket": "TCK-121",
+      "writer_agent": "resolver",
+      "retrieval_agent": "triage",
+      "reuse_tickets": [
+        "TCK-123",
+        "TCK-124"
+      ],
+      "n_reuse_tickets": 2,
+      "n_cross_ticket_decisions": 10,
+      "root_cause": "REFUND_WINDOW_POLICY"
+    },
+    {
+      "memory_id": "mem_dfd5e746",
+      "source_ticket": "TCK-137",
+      "writer_agent": "resolver",
+      "retrieval_agent": "triage",
+      "reuse_tickets": [
+        "TCK-140",
+        "TCK-142"
+      ],
+      "n_reuse_tickets": 2,
+      "n_cross_ticket_decisions": 10,
+      "root_cause": "PERM_ROLE_SYNC_DELAY"
+    },
+    {
+      "memory_id": "mem_21ae28df",
       "source_ticket": "TCK-109",
       "writer_agent": "resolver",
       "retrieval_agent": "triage",
@@ -119,22 +90,34 @@
       "root_cause": "PAY_DUPLICATE_CHARGE"
     },
     {
-      "memory_id": "mem_f5a29b4e",
-      "source_ticket": "TCK-114",
+      "memory_id": "mem_22090f75",
+      "source_ticket": "TCK-132",
       "writer_agent": "resolver",
       "retrieval_agent": "triage",
       "reuse_tickets": [
-        "TCK-118"
+        "TCK-135"
       ],
       "n_reuse_tickets": 1,
       "n_cross_ticket_decisions": 5,
-      "root_cause": "SHIP_WRONG_WAREHOUSE"
+      "root_cause": "INV_ROUNDING_DRIFT"
+    },
+    {
+      "memory_id": "mem_aa7b07bf",
+      "source_ticket": "TCK-125",
+      "writer_agent": "resolver",
+      "retrieval_agent": "triage",
+      "reuse_tickets": [
+        "TCK-130"
+      ],
+      "n_reuse_tickets": 1,
+      "n_cross_ticket_decisions": 5,
+      "root_cause": "SUB_RENEWAL_GRACE"
     }
   ],
   "trace_agents": [
     {
       "decision_id": "dec_TCK-101_0",
-      "conversation_id": "conv_7483241a",
+      "conversation_id": "conv_d479d08e",
       "agents": [
         "resolver",
         "triage"

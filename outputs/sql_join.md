@@ -1,48 +1,77 @@
 # 记忆 × 工单：SQL join 结果
 
-数据源：`outputs/ledger_gate.json`（26 条记忆）+ `data/tickets.json`　｜　引擎：SQLite（与生产 Postgres 同一份 DDL，见 `sql/schema.sql`）
+数据源：`outputs/ledger_gate.json`（21 条记忆）+ `data/tickets.json`
 
-> **未连 AMP**：本次没有连接 Meko 的 AMP Postgres 端点，SQL 由本机 SQLite 执行同一份 DDL 与同一份 queries.sql；换成 AMP 端点需要连接串与权限，届时查询本身不用改。数据全部来自本仓库跑批产物，不冒充生产库。
+## 引擎
 
-## radius
+| 引擎 | 版本 | 端点 | 作用 |
+|---|---|---|---|
+| Postgres | PostgreSQL 16.16 | `127.0.0.1:5433/membench` | 权威结果（业务表 × 上下文记忆，同一个库内 join） |
+| SQLite | SQLite 3.53.1 | `outputs/membench.sqlite` | 第二引擎复算，逐行比对 |
+
+## 两引擎一致性
+
+同一份 `sql/schema.sql` + 同一份 `sql/queries.sql`，两个引擎分别建表、分别执行：
+
+| 查询 | 列一致 | 行一致 | 行数 |
+|---|---|---|---|
+| radius | ✅ | ✅ | 5 |
+| category_coverage | ✅ | ✅ | 8 |
+| trap_reuse | ✅ | ✅ | 2 |
+| version_drift | ✅ | ✅ | 1 |
+| cross_language_reuse | ✅ | ✅ | 3 |
+
+**结论：5/5 条查询在两个引擎上返回完全相同的行**（没有一行差异）。行相同说明 join 逻辑不依赖某一家的类型推断或 NULL 排序习惯。
+
+## 查询结果
+
+### radius
 
 | memory_id | root_cause | status | downstream_decisions |
 |---|---|---|---|
-| mem_0a250693 | INV_TAX_ID_MISSING | approved | 9 |
-| mem_1d092ab2 | INV_ROUNDING_DRIFT | approved | 9 |
-| mem_6d2ea9b0 | SUB_SEAT_PRORATION | approved | 9 |
-| mem_7cc7507f | AUTH_PASSWORD_RESET_LOOP | approved | 9 |
-| mem_b037f6ac | REFUND_WINDOW_POLICY | approved | 9 |
+| mem_425e188b | INV_TAX_ID_MISSING | approved | 19 |
+| mem_ec2897da | PAY_DUPLICATE_CHARGE | approved | 19 |
+| mem_4a8706b0 | EXPORT_ROW_LIMIT_SILENT | approved | 14 |
+| mem_672539e6 | REFUND_WINDOW_POLICY | approved | 14 |
+| mem_dfd5e746 | PERM_ROLE_SYNC_DELAY | approved | 14 |
 
-## category_coverage
+### category_coverage
 
 | category | tickets | approved_memories | category_uncovered |
 |---|---|---|---|
-| subscription | 6 | 3 | 0 |
-| shipping | 6 | 3 | 0 |
+| export | 6 | 2 | 0 |
+| invoice | 6 | 2 | 0 |
+| login | 6 | 4 | 0 |
+| payment | 6 | 2 | 0 |
+| permission | 6 | 2 | 0 |
 | refund | 6 | 2 | 0 |
-| permission | 6 | 3 | 0 |
-| payment | 6 | 3 | 0 |
-| login | 6 | 3 | 0 |
-| invoice | 6 | 4 | 0 |
-| export | 6 | 3 | 0 |
+| shipping | 6 | 4 | 0 |
+| subscription | 6 | 2 | 0 |
 
-## trap_exposure
+### trap_reuse
 
-| is_trap | tickets | decisions_reusing_memory |
-|---|---|---|
-| 0 | 40 | 112 |
-| 1 | 8 | 34 |
+| is_trap | tickets | reuse_correct | reuse_wrong |
+|---|---|---|---|
+| 0 | 40 | 112 | 5 |
+| 1 | 8 | 34 | 0 |
 
-## version_drift
+### version_drift
 
-| reused_decisions | version_mismatch |
-|---|---|
-| 146 | 0 |
+| reused_decisions | same_version | cross_minor | cross_major |
+|---|---|---|---|
+| 151 | 116 | 35 | 0 |
+
+### cross_language_reuse
+
+| source_lang | reused_lang | same_ticket | cross_ticket |
+|---|---|---|---|
+| en | en | 44 | 20 |
+| en | zh | 0 | 50 |
+| zh | zh | 32 | 5 |
 
 ## 交叉验证
 
-- 用 Python 独立复算 26 条记忆的半径，与 SQL 结果逐一比对：**0 处不一致**。
-- 全账本最大污染半径：**9**（记忆 `mem_7cc7507f`）。
-- 结论：SQL 与代码两条路径得到同一个数，说明 join 逻辑没有写错；生产侧把 SQLite 换成 datapack 的 Postgres 端点即可，查询不改。
-> 本机无 Postgres 实例，因此**没有**声称跑过 Postgres；这里验证的是查询逻辑与结果的正确性。
+- 用 Python 独立复算 21 条记忆的半径，与 SQL 结果逐一比对：**0 处不一致**。
+- 全账本最大污染半径：**19**（记忆 `mem_ec2897da`）。
+- 结论：SQL 与 Python 两条路径得到同一个数，说明 join 逻辑没有写错。
+

@@ -56,8 +56,8 @@ def f1_expired(tickets, rc, kb_dir, model):
     t = next(x for x in tickets if not x["is_trap"] and not x["is_repeat"])
     ledger = Ledger()
     pipe, meko = _pipe(kb_dir, rc, model, ledger)
-    # 注入：一条上一版本（v2.2）的记忆，内容正确但已过期
-    stale_ver = "v2.2" if t["product_version"] != "v2.2" else "v2.1"
+    # 注入：一条上一代大版本（v1.6）的记忆，内容正确但已不可用
+    stale_ver = "v1.6" if t["product_version"] != "v1.6" else "v1.5"
     card = _card_from(t, t["ground_truth_root_cause"], rc, version=stale_ver)
     ledger.add(card)
     ledger.approve(card.id, by="injector", note="历史版本记忆（数据迁移导入）")

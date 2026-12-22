@@ -7,9 +7,23 @@
 - explain_card.md → Challenge 07 的"非技术读者 2 分钟讲清一个决策"
 """
 import json
+import os
 import statistics
 
 from . import stats
+
+
+def _kb_size():
+    """知识库规模（文件数 + KB），用于 metrics 里那句"差异来自 datapack 规模"。
+    写死数字会在知识库变更后失真，所以每次现算。"""
+    d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                     "data", "knowledge")
+    try:
+        files = [f for f in os.listdir(d) if f.endswith(".md")]
+    except OSError:
+        return 0, 0.0
+    total = sum(os.path.getsize(os.path.join(d, f)) for f in files)
+    return len(files), round(total / 1024, 1)
 
 
 def _md_table(header, rows):
@@ -155,8 +169,10 @@ def build_metrics(rows, meta):
         rows2.append([s["arm"], f"{base['total_tokens']:,}", f"{s['total_tokens']:,}", f"{red:.2f}x"])
     lines.append(_md_table(["臂", "基线总 token", "该臂总 token", "缩减"], rows2))
     lines.append("")
+    kb_n, kb_kb = _kb_size()
     lines.append("> 官方在题面里给出的上限是 15x。我们测到的是**本场景下的实际倍数**，"
-                 "差异来自 datapack 规模（本项目的知识库只有 4 份文档，远小于 78k token 的样例）。"
+                 f"差异来自 datapack 规模（本项目知识库是 {kb_n} 份运行手册、约 {kb_kb}KB，"
+                 "仍远小于 78k token 的样例）。报酬随知识库增大而上升，但这里不替厂商外推。"
                  "如实标注比抄厂商数字更有说服力。")
 
     lines.append("")

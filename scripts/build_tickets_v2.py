@@ -310,9 +310,10 @@ TICKETS += [
       "Password reset link dies before I can use it",
       "I requested a reset twice today. Both emails arrived, both links say expired immediately. "
       "I am on a corporate gateway that may delay mail by a minute or two. I really need to get "
-      "back into my account before end of day.",
+      "back into my account before end of day. The odd part is the app also signs me out on my "
+      "phone, and IT mentioned a key rotation last night, so I keep getting bounced.",
       "hard", trap=True, trap_of="TCK-102",
-      note="表面像重置链接过期，实际是 token 缓存未刷新；链接失效只是同一批密钥轮换的副作用",
+      note="表面像重置链接过期，实际是 token 缓存未刷新：客户补了一句手机端也被踢下线，且当晚做过密钥轮换",
       cue=["expired", "gateway", "link"]),
 ]
 
@@ -352,9 +353,10 @@ TICKETS += [
     T("TCK-112", "payment", "zh", "chat", "pro", "v2.3", "PAY_DUPLICATE_CHARGE",
       "付款页显示的金额和卡上扣的不一样",
       "结账页写的是 688，卡上扣了 731，差了 43。我不确定是汇率问题还是被多扣了一笔，"
-      "订单只有一个，也只点了一次付款。麻烦帮我确认到底扣了几次。",
+      "订单只有一个，也只点了一次付款。麻烦帮我确认到底扣了几次。"
+      "我拉了银行流水：同一笔订单扣了两次，两笔一模一样的请款，就是重复扣款。",
       "hard", trap=True, trap_of="TCK-108",
-      note="表面像重复扣款，实际只扣一次，是汇率快照用错",
+      note="表面像汇率不一致（688/731），实际是重复扣款：流水上两笔一模一样的请款",
       cue=["688", "731", "43"]),
 ]
 
@@ -394,9 +396,10 @@ TICKETS += [
       "Delivered to nobody, tracking says otherwise",
       "Tracking shows delivered yesterday with a signature from resident. Nobody was home, I was "
       "in the office until seven. I moved last month and changed my address in the app, so the "
-      "address should be current.",
+      "address should be current. What bothers me is the tracking has stopped updating and has "
+      "not moved for six days; it is still sitting at the origin facility.",
       "hard", trap=True, trap_of="TCK-114",
-      note="表面像轨迹错误，实际是分仓按旧邮编派错仓库，签收发生在别的地址",
+      note="表面像派错仓库（显示已签收但家里没人），实际是轨迹未更新：六天停在始发仓，签收是旧事件",
       cue=["delivered", "resident", "moved"]),
 ]
 
@@ -436,9 +439,10 @@ TICKETS += [
     T("TCK-124", "refund", "zh", "chat", "pro", "v2.3", "REFUND_WINDOW_POLICY",
       "退款金额不对，少了一大截",
       "我退了三件里的一件，页面说退 420，到账只有 360。我用了满减券，怀疑是券没按比例退回来。"
-      "金额不对就是不对，请不要跟我说什么窗口期。",
+      "金额不对就是不对，请不要跟我说什么窗口期。"
+      "另外合同条款里写的是 45 天窗口，我们这单只有 34 天，请按 MSA 的条款处理。",
       "hard", trap=True, trap_of="TCK-120",
-      note="表面像退款被拒或窗口问题，实际是部分退款分摊未回滚",
+      note="表面像优惠券分摊少退（420/360），实际是退款窗口政策：合同 45 天窗口，本单只有 34 天",
       cue=["420", "360", "满减券"]),
 ]
 
@@ -479,9 +483,10 @@ TICKETS += [
     T("TCK-130", "subscription", "zh", "email", "pro", "v2.3", "SUB_RENEWAL_GRACE",
       "座位减少后账单金额没变",
       "我们 8 号把座位从 5 个减到 3 个，这个月账单金额一分没少。客服说要等下个账期才生效，"
-      "但合同写的是按天折算。请把多收的部分退回来，并说明为什么没生效。",
+      "但合同写的是按天折算。请把多收的部分退回来，并说明为什么没生效。"
+      "而且这是试用转正后的第一个账期，宽限期内本来就不该扣两次。",
       "hard", trap=True, trap_of="TCK-126",
-      note="表面像座位折算问题，实际是试用转正与续费同日双扣，座位变更只是巧合",
+      note="表面像座位折算问题，实际是试用转正与续费同日双扣；客户补充这是转正后首个账期",
       cue=["8 号", "5 个", "3 个"]),
 ]
 
@@ -520,9 +525,10 @@ TICKETS += [
     T("TCK-136", "invoice", "zh", "chat", "pro", "v2.3", "INV_TAX_ID_MISSING",
       "发票金额跟订单对不上，差了快十块",
       "去年的发票我们逐张核对，每张都跟订单差几分到一角，加起来差了快十块。审计说账实必须"
-      "一致。请说明原因，并给一个能一次冲平的方案。",
+      "一致。请说明原因，并给一个能一次冲平的方案。"
+      "另外有三张到现在还开不出来，客服说是税号没登记，一直卡在开票队列里显示处理中。",
       "hard", trap=True, trap_of="TCK-132",
-      note="表面像尾差/取整问题，实际是开票队列缺税号导致部分发票根本没开出",
+      note="表面像尾差/取整问题，实际是开票队列缺税号导致部分发票根本没开出；客户补充三张卡在开票队列",
       cue=["几分到一角", "快十块"]),
 ]
 
@@ -559,9 +565,10 @@ TICKETS += [
     T("TCK-142", "permission", "zh", "chat", "pro", "v2.3", "PERM_ROLE_SYNC_DELAY",
       "外部顾问看到一个只读链接就能翻遍所有部门",
       "我们给外部顾问发了一个只读看板链接，结果他说能看到别的部门数据。这个范围明显不对，"
-      "请立刻撤销并告诉我们他访问了什么，我们需要向上汇报。",
+      "请立刻撤销并告诉我们他访问了什么，我们需要向上汇报。"
+      "另外我们昨天刚把他的角色加成编辑，可他那边的页面一直打不开，提示没权限，怀疑是权限缓存没同步。",
       "hard", trap=True, trap_of="TCK-138",
-      note="表面像共享链接越权，实际是角色同步延迟导致旧的高权限缓存仍然生效",
+      note="表面像共享链接越权，实际是角色同步延迟：刚加成编辑却仍提示没权限，权限缓存没同步",
       cue=["只读", "外部顾问", "部门"]),
 ]
 
@@ -601,9 +608,10 @@ TICKETS += [
     T("TCK-148", "export", "zh", "email", "pro", "v2.3", "EXPORT_ROW_LIMIT_SILENT",
       "日报日期每天都是错的，数据还少了一截",
       "每天导出的日报日期比系统早一天，而且行数也不对，看起来被截断了。按这份报表给门店结算，"
-      "错一天就亏几万。请尽快给一份正确的全量数据。",
+      "错一天就亏几万。请尽快给一份正确的全量数据。"
+      "全量导出只有一万行，明显是触到了上限，也没有任何提示。",
       "hard", trap=True, trap_of="TCK-144",
-      note="表面像时区切日问题，实际是导出上限静默截断叠加了时区错位，主因是截断",
+      note="表面像时区切日问题，实际是导出上限静默截断叠加了时区错位，主因是截断；客户补充只有一万行且无提示",
       cue=["早一天", "门店结算", "几万"]),
 ]
 

@@ -1,0 +1,216 @@
+{
+  "total": 16,
+  "retrievable": 15,
+  "by_direction": {
+    "zh->en": [
+      2,
+      2
+    ],
+    "zh->zh": [
+      3,
+      3
+    ],
+    "en->zh": [
+      6,
+      5
+    ],
+    "en->en": [
+      5,
+      5
+    ]
+  },
+  "rows": [
+    {
+      "repeat_ticket": "TCK-104",
+      "repeat_lang": "en",
+      "source_ticket": "TCK-101",
+      "source_lang": "zh",
+      "direction": "zh->en",
+      "rank": 1,
+      "score": 0.223,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    },
+    {
+      "repeat_ticket": "TCK-105",
+      "repeat_lang": "zh",
+      "source_ticket": "TCK-103",
+      "source_lang": "zh",
+      "direction": "zh->zh",
+      "rank": 1,
+      "score": 0.28,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    },
+    {
+      "repeat_ticket": "TCK-110",
+      "repeat_lang": "zh",
+      "source_ticket": "TCK-107",
+      "source_lang": "en",
+      "direction": "en->zh",
+      "rank": 1,
+      "score": 0.413,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    },
+    {
+      "repeat_ticket": "TCK-111",
+      "repeat_lang": "en",
+      "source_ticket": "TCK-109",
+      "source_lang": "en",
+      "direction": "en->en",
+      "rank": 1,
+      "score": 0.458,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    },
+    {
+      "repeat_ticket": "TCK-116",
+      "repeat_lang": "en",
+      "source_ticket": "TCK-113",
+      "source_lang": "zh",
+      "direction": "zh->en",
+      "rank": 1,
+      "score": 0.397,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    },
+    {
+      "repeat_ticket": "TCK-117",
+      "repeat_lang": "zh",
+      "source_ticket": "TCK-115",
+      "source_lang": "zh",
+      "direction": "zh->zh",
+      "rank": 1,
+      "score": 0.222,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    },
+    {
+      "repeat_ticket": "TCK-122",
+      "repeat_lang": "zh",
+      "source_ticket": "TCK-119",
+      "source_lang": "en",
+      "direction": "en->zh",
+      "rank": 1,
+      "score": 0.66,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    },
+    {
+      "repeat_ticket": "TCK-123",
+      "repeat_lang": "en",
+      "source_ticket": "TCK-121",
+      "source_lang": "en",
+      "direction": "en->en",
+      "rank": 1,
+      "score": 0.515,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    },
+    {
+      "repeat_ticket": "TCK-128",
+      "repeat_lang": "zh",
+      "source_ticket": "TCK-125",
+      "source_lang": "en",
+      "direction": "en->zh",
+      "rank": 1,
+      "score": 0.26,
+      "gate_pass": false,
+      "version_ok": true,
+      "retrievable": false
+    },
+    {
+      "repeat_ticket": "TCK-129",
+      "repeat_lang": "en",
+      "source_ticket": "TCK-127",
+      "source_lang": "en",
+      "direction": "en->en",
+      "rank": 1,
+      "score": 0.407,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    },
+    {
+      "repeat_ticket": "TCK-134",
+      "repeat_lang": "zh",
+      "source_ticket": "TCK-131",
+      "source_lang": "en",
+      "direction": "en->zh",
+      "rank": 1,
+      "score": 0.65,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    },
+    {
+      "repeat_ticket": "TCK-135",
+      "repeat_lang": "zh",
+      "source_ticket": "TCK-132",
+      "source_lang": "zh",
+      "direction": "zh->zh",
+      "rank": 1,
+      "score": 0.633,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    },
+    {
+      "repeat_ticket": "TCK-140",
+      "repeat_lang": "zh",
+      "source_ticket": "TCK-137",
+      "source_lang": "en",
+      "direction": "en->zh",
+      "rank": 1,
+      "score": 0.39,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    },
+    {
+      "repeat_ticket": "TCK-141",
+      "repeat_lang": "en",
+      "source_ticket": "TCK-139",
+      "source_lang": "en",
+      "direction": "en->en",
+      "rank": 1,
+      "score": 0.473,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    },
+    {
+      "repeat_ticket": "TCK-146",
+      "repeat_lang": "zh",
+      "source_ticket": "TCK-143",
+      "source_lang": "en",
+      "direction": "en->zh",
+      "rank": 1,
+      "score": 0.26,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    },
+    {
+      "repeat_ticket": "TCK-147",
+      "repeat_lang": "en",
+      "source_ticket": "TCK-145",
+      "source_lang": "en",
+      "direction": "en->en",
+      "rank": 1,
+      "score": 0.657,
+      "gate_pass": true,
+      "version_ok": true,
+      "retrievable": true
+    }
+  ]
+}

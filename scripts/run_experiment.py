@@ -140,8 +140,9 @@ def main():
     keys = ["decision_id", "ticket_id", "arm", "repeat_idx", "is_repeat", "is_trap", "lang",
             "category", "pred_root", "truth_root", "root_correct", "step_coverage",
             "coverage_detail", "pred_steps",
-            "quality", "quality_0_2", "steps", "escalated", "reused_memory", "memory_written",
-            "approval_actor", "review_agree", "match_quality",
+            "quality", "quality_0_2", "steps", "escalated", "reused_memory", "version_mode",
+            "cross_version_reuse", "memory_written",
+            "approval_actor", "review_agree", "artifact", "artifact_status", "match_quality",
             "tokens_in", "tokens_out", "tokens_total", "context_tokens",
             "latency_ms", "latency_calls", "cache_hits", "cost_usd"]
     with open(os.path.join(ROOT, "outputs", "runs.csv"), "w", newline="", encoding="utf-8") as f:

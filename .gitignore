@@ -24,3 +24,6 @@ outputs/.cache/
 Thumbs.db
 # Pages 本地预演产物
 _site/
+
+# 手工备份文件
+*.bak

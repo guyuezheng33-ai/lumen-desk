@@ -1,0 +1,19 @@
+{
+  "decision_id": "dec_TCK-110_0",
+  "ticket_id": "TCK-110",
+  "before": {
+    "reused_memory": "",
+    "pred_root": "PAY_DUPLICATE_CHARGE",
+    "root_correct": "1",
+    "steps": "10",
+    "tokens_total": "10489"
+  },
+  "after": {
+    "reused_memory": "mem_ec2897da",
+    "pred_root": "PAY_DUPLICATE_CHARGE",
+    "root_correct": 1,
+    "steps": 4,
+    "tokens_total": 1157
+  },
+  "revoked": null
+}

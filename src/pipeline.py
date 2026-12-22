@@ -51,7 +51,7 @@ class Pipeline:
         return f"dec_{ticket_id}_{repeat_idx}"
 
     # ------------------------------------------------------------------
-    def _evidence_agrees(self, ticket, card, category):
+    def _evidence_agrees(self, ticket, card, category, min_signals=1):
         """G1 证据闸门 —— deterministic, recomputable, no model self-report.
 
         A memory card may only be reused when both hold:
@@ -71,7 +71,9 @@ class Pipeline:
         if not sigs:
             return True
         text = (ticket["subject"] + " " + ticket["body"]).lower()
-        return any(s.lower() in text for s in sigs)
+        hits = sum(1 for s in sigs if s and s.lower() in text)
+        # min_signals 是跨版本复用的加严开关：卡片写在 v2.3、工单是 v2.4 时门槛提到 2 条
+        return hits >= max(1, int(min_signals))
 
     # ------------------------------------------------------------------
     def run_ticket(self, ticket, arm="meko", repeat_idx=0):
@@ -132,13 +134,20 @@ class Pipeline:
             "triage")
 
         # ---------- 决定是否复用 ----------
+        version_mode = None
         if arm in ("meko_gate", "meko_auto"):
             for card in candidates:
-                if self._evidence_agrees(ticket, card, category):
+                vm = card.version_match(ticket["product_version"])
+                # 跨次版本复用不是免费午餐：证据门槛 2 条（同版本 1 条），并通过下面的一步复核记账
+                need = 2 if vm == "cross_minor" else 1
+                if self._evidence_agrees(ticket, card, category, min_signals=need):
                     reused = card
+                    version_mode = vm
                     break
         elif arm == "meko_raw":
             reused = raw_pick
+            if reused is not None:
+                version_mode = reused.version_match(ticket["product_version"])
 
         llm_in = 0
         llm_out = 0
@@ -173,6 +182,10 @@ class Pipeline:
             if reused is not None:
                 # 复用已审批记忆：步骤已被验证过，不再逐条复核
                 verify_steps = 0
+                if version_mode == "cross_minor":
+                    # 跨次版本：多记一步"复核这条修复在当前版本是否仍成立"，
+                    # 复用不是零成本，账本里要留下这次复核的痕迹。
+                    steps += 1
                 reused.record_usage(dec_id, ticket["id"])
             else:
                 verify_steps = len(sol["steps"])
@@ -199,6 +212,8 @@ class Pipeline:
         card_id = None
         review_root = None
         review_agree = None
+        artifact_name = None
+        artifact_status = "none"
         approval_actor = "none"      # none | auto | human-reviewer
         if (arm == "meko_raw" and self.allow_writes and reused is None
                 and sol["confidence"] >= 0.5):
@@ -254,6 +269,31 @@ class Pipeline:
                 review_root = second["root_cause"]
                 review_agree = int(agree)
 
+                # ---- artifacts：把"审批卷宗"沉进共享上下文，而不是只留在本机内存 ----
+                # 为什么是卷宗而不是别的：人要做批准决定，需要的是**一页可读的证据**——
+                # 客户原话、两个家族的判断、被引用的证据句、适用版本与失效条件。
+                # 把它 artifact_put 进去，换一个人（或另一个 agent）接手时拿到的是同一份东西，
+                # 这正好对上官方 30% 里的 "artifacts" 与 "sharing context"。
+                dossier = "\n".join([
+                    f"# 审批卷宗 {card.id}",
+                    "",
+                    f"- 工单：{ticket['id']}（{ticket['lang']} / {ticket['channel']}）",
+                    f"- 客户原话：{ticket['body'][:200]}",
+                    f"- 主判：{sol['root_cause']}（conf {sol['confidence']:.2f}）",
+                    f"- 复核家族：{second['root_cause']}（一致={'是' if agree else '否'}）",
+                    f"- 证据句：{ticket['body'][:100]}",
+                    f"- 适用版本：{ticket['product_version']}",
+                    f"- 失效条件：{CANON_VERSION_INVALID}",
+                    "- 修复步骤："
+                ] + [f"  {i}. {s}" for i, s in enumerate(sol.get("steps") or [], 1)])
+                try:
+                    artifact_name = self.meko.artifact_put(f"dossier_{card.id}.md", dossier,
+                                                          agent="resolver")
+                    artifact_status = "ok"
+                except Exception as exc:                      # 真 Meko 失败不许吞掉，但要记下来
+                    artifact_name = None
+                    artifact_status = f"error: {type(exc).__name__}"
+
                 if self.approval == "auto":
                     # 显式命名的自动通道：账本里 by=auto 且 mode=auto
                     self.ledger.approve(card.id, by="auto",
@@ -304,9 +344,13 @@ class Pipeline:
             "steps": steps,
             "escalated": int(escalated),
             "reused_memory": reused.id if reused else None,
+            "version_mode": version_mode or "none",
+            "cross_version_reuse": int(version_mode == "cross_minor"),
             "memory_written": card_id,
             "review_root": review_root,
             "review_agree": review_agree,
+            "artifact": artifact_name,
+            "artifact_status": artifact_status,
             "approval_actor": approval_actor,
             "llm_tokens_in": llm_in,
             "llm_tokens_out": llm_out,

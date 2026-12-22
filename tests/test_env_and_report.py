@@ -74,6 +74,8 @@ def test_env_example_only_declares_vars_the_code_reads():
         "FAMILY_A", "FAMILY_B", "FAMILY_A_KEY_ENV", "FAMILY_B_KEY_ENV",
         "PRICE_IN_PER_1M", "PRICE_OUT_PER_1M",
         "ANTHROPIC_API_KEY", "OPENAI_API_KEY",
+        # src/db.py::resolve_target 会读；不设就只用 SQLite
+        "MEMBENCH_DB_URL",
     }
     extra = keys - read
     assert not extra, f".env.example 声明了代码不读的变量：{sorted(extra)}"

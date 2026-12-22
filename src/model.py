@@ -41,8 +41,14 @@ class StubModel:
             # signals = discriminating words (unique to this root cause);
             # keywords = symptom words shared across a category.  Classify on
             # signals when present, fall back to keywords for older datasets.
-            kws = (spec.get("signals_en", []) + spec.get("signals_zh", [])) \
-                or (spec.get("keywords_en", []) + spec.get("keywords_zh", []))
+            # 去重是必须的：像 '688' 这类词同时出现在 en 与 zh 两张表里，
+            # 不去重会被数两遍，把"表面线索"的权重凭空放大一倍。
+            kws = list(dict.fromkeys(
+                (w or "").lower() for w in
+                (spec.get("signals_en", []) + spec.get("signals_zh", [])))) \
+                or list(dict.fromkeys(
+                    (w or "").lower() for w in
+                    (spec.get("keywords_en", []) + spec.get("keywords_zh", []))))
             s = 0.0
             for kw in kws:
                 k = kw.lower()

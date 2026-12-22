@@ -1,4 +1,14 @@
 {
+  "engines": {
+    "sqlite": {
+      "label": "SQLite 3.53.1",
+      "target": "outputs/membench.sqlite"
+    },
+    "postgres": {
+      "label": "PostgreSQL 16.16",
+      "target": "127.0.0.1:5433/membench"
+    }
+  },
   "results": {
     "radius": {
       "columns": [
@@ -9,34 +19,34 @@
       ],
       "rows": [
         [
-          "mem_0a250693",
+          "mem_425e188b",
           "INV_TAX_ID_MISSING",
           "approved",
-          9
+          19
         ],
         [
-          "mem_1d092ab2",
-          "INV_ROUNDING_DRIFT",
+          "mem_ec2897da",
+          "PAY_DUPLICATE_CHARGE",
           "approved",
-          9
+          19
         ],
         [
-          "mem_6d2ea9b0",
-          "SUB_SEAT_PRORATION",
+          "mem_4a8706b0",
+          "EXPORT_ROW_LIMIT_SILENT",
           "approved",
-          9
+          14
         ],
         [
-          "mem_7cc7507f",
-          "AUTH_PASSWORD_RESET_LOOP",
-          "approved",
-          9
-        ],
-        [
-          "mem_b037f6ac",
+          "mem_672539e6",
           "REFUND_WINDOW_POLICY",
           "approved",
-          9
+          14
+        ],
+        [
+          "mem_dfd5e746",
+          "PERM_ROLE_SYNC_DELAY",
+          "approved",
+          14
         ]
       ]
     },
@@ -49,15 +59,33 @@
       ],
       "rows": [
         [
-          "subscription",
+          "export",
           6,
-          3,
+          2,
           0
         ],
         [
-          "shipping",
+          "invoice",
           6,
-          3,
+          2,
+          0
+        ],
+        [
+          "login",
+          6,
+          4,
+          0
+        ],
+        [
+          "payment",
+          6,
+          2,
+          0
+        ],
+        [
+          "permission",
+          6,
+          2,
           0
         ],
         [
@@ -67,69 +95,123 @@
           0
         ],
         [
-          "permission",
-          6,
-          3,
-          0
-        ],
-        [
-          "payment",
-          6,
-          3,
-          0
-        ],
-        [
-          "login",
-          6,
-          3,
-          0
-        ],
-        [
-          "invoice",
+          "shipping",
           6,
           4,
           0
         ],
         [
-          "export",
+          "subscription",
           6,
-          3,
+          2,
           0
         ]
       ]
     },
-    "trap_exposure": {
+    "trap_reuse": {
       "columns": [
         "is_trap",
         "tickets",
-        "decisions_reusing_memory"
+        "reuse_correct",
+        "reuse_wrong"
       ],
       "rows": [
         [
           0,
           40,
-          112
+          112,
+          5
         ],
         [
           1,
           8,
-          34
+          34,
+          0
         ]
       ]
     },
     "version_drift": {
       "columns": [
         "reused_decisions",
-        "version_mismatch"
+        "same_version",
+        "cross_minor",
+        "cross_major"
       ],
       "rows": [
         [
-          146,
+          151,
+          116,
+          35,
           0
+        ]
+      ]
+    },
+    "cross_language_reuse": {
+      "columns": [
+        "source_lang",
+        "reused_lang",
+        "same_ticket",
+        "cross_ticket"
+      ],
+      "rows": [
+        [
+          "en",
+          "en",
+          44,
+          20
+        ],
+        [
+          "en",
+          "zh",
+          0,
+          50
+        ],
+        [
+          "zh",
+          "zh",
+          32,
+          5
         ]
       ]
     }
   },
-  "max_radius": 9,
+  "parity": {
+    "radius": {
+      "same_columns": true,
+      "same_rows": true,
+      "sqlite_rows": 5,
+      "postgres_rows": 5,
+      "identical": true
+    },
+    "category_coverage": {
+      "same_columns": true,
+      "same_rows": true,
+      "sqlite_rows": 8,
+      "postgres_rows": 8,
+      "identical": true
+    },
+    "trap_reuse": {
+      "same_columns": true,
+      "same_rows": true,
+      "sqlite_rows": 2,
+      "postgres_rows": 2,
+      "identical": true
+    },
+    "version_drift": {
+      "same_columns": true,
+      "same_rows": true,
+      "sqlite_rows": 1,
+      "postgres_rows": 1,
+      "identical": true
+    },
+    "cross_language_reuse": {
+      "same_columns": true,
+      "same_rows": true,
+      "sqlite_rows": 3,
+      "postgres_rows": 3,
+      "identical": true
+    }
+  },
+  "max_radius": 19,
   "mismatch": []
 }
