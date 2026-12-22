@@ -455,7 +455,8 @@ function renderFoot(){
     ? '本次为实测跑批（真 Meko + 真模型）'
     : `本次为 <b>MOCK / 未实测</b> 跑批（${esc(m.mode||'mock')} Meko + ${esc(m.llm||'stub')} 模型，live=false）`;
   document.getElementById('foot').innerHTML =
-    `数据：<code>outputs/runs.csv</code>（${P.meta.n_tickets} 张工单 × ${P.meta.runs||'—'} 次重复）· <code>outputs/ledger_gate.json</code>（${P.meta.n_cards} 张经验卡）· <code>outputs/faults.json</code> · <code>outputs/leaderboard.json</code>。页面无手写数字。<br>
+    `演示：<a href="demo.mp4">4 分 42 秒旁白版录屏</a>（画面与数字全部来自本页同一份产物；旁白为合成语音，不出真人）。<br>
+     数据：<code>outputs/runs.csv</code>（${P.meta.n_tickets} 张工单 × ${P.meta.runs||'—'} 次重复）· <code>outputs/ledger_gate.json</code>（${P.meta.n_cards} 张经验卡）· <code>outputs/faults.json</code> · <code>outputs/leaderboard.json</code>。页面无手写数字。<br>
      性质：${basis}；数字只用于验证界面与流程，不构成模型效果证据。<br>
      边界：角色名（赵一 / 王敏 / 陈锐 / 李岚）、客户等级与进线日期为演示合成；工单原文、处置步数、token 数、根因判定、经验来源与复用次数均来自跑批产物。页面上的按钮只改当前页面状态，不写回账本、不对外发送消息。<br>
      评分口径：「根因是否正确」「关键动作覆盖」「无记忆系统」三行来自跑批对照，属评测层，不是一线界面上会看到的信息。<br>

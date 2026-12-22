@@ -32,6 +32,8 @@ jobs:
           cp web/desk.html _site/index.html
           cp web/desk.html _site/desk.html
           cp web/appendix.html _site/appendix.html
+          cp web/demo.mp4 _site/demo.mp4
+          cp web/demo-poster.jpg _site/demo-poster.jpg
           touch _site/.nojekyll
           echo "site files:"; ls -la _site
       - uses: actions/configure-pages@v5

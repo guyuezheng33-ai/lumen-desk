@@ -11,6 +11,7 @@
 **为什么这是产品而不是工具**：审计在这里只是每张单右上角的**一个「来源」小按钮**（谁写的、依据什么、错了会波及多少条下游决策）。首屏讲的是"今天要把这些单处理完"，不是"我们的指标多好"。
 
 **怎么打开**：直接点 **https://guyuezheng33-ai.github.io/lumen-desk/** —— 那就是工作台本身（`appendix.html` 是同一站点的工程附录）。也可以本地跑 `python -m src.desk` 生成 `web/desk.html`（单文件、无外部依赖、双击即用）。
+**4 分 42 秒演示片**：<https://guyuezheng33-ai.github.io/lumen-desk/demo.mp4>（九个场景，画面与数字全部取自本仓库产物；旁白是合成语音，不出真人，跑批性质在片中自己说出来）。
 页面里每个数字都从 `outputs/runs.csv` 与 `outputs/ledger_gate.json` 现算，没有手写值。
 仓库 push 到 `main` 后 `.github/workflows/pages.yml` 重建 Pages（`desk.html` 同时落成 `index.html`，所以站点首页就是工作台）；本地想验同一套构建，跑 `python scripts/check_pages.py`。
 
