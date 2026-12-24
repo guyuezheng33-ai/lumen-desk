@@ -358,6 +358,11 @@ python scripts/sql_join.py --engine both \
 3. **`artifact_get` 挂在复用上**：151 次复用 = 151 次回取。写 42 份卷宗、读 151 次，说明卷宗是被用的，
    不是摆着给评委看的。
 
+官方的**全部**工具逐个对照（接了哪些、刻意不接哪些、每条的理由）在
+[`outputs/meko_tool_coverage.md`](outputs/meko_tool_coverage.md)，并由
+`tests/test_tool_coverage.py` 盯着不许与代码脱节：代码里登记的工具必须出现在表里，
+“已接进业务路径”那批不许被挪进“不接”一节。
+
 
 ---
 
