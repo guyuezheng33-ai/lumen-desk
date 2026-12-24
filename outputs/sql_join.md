@@ -29,11 +29,11 @@
 
 | memory_id | root_cause | status | downstream_decisions |
 |---|---|---|---|
-| mem_425e188b | INV_TAX_ID_MISSING | approved | 19 |
-| mem_ec2897da | PAY_DUPLICATE_CHARGE | approved | 19 |
-| mem_4a8706b0 | EXPORT_ROW_LIMIT_SILENT | approved | 14 |
-| mem_672539e6 | REFUND_WINDOW_POLICY | approved | 14 |
-| mem_dfd5e746 | PERM_ROLE_SYNC_DELAY | approved | 14 |
+| mem_09ba7ccc | PAY_DUPLICATE_CHARGE | approved | 19 |
+| mem_9ef0ebe4 | INV_TAX_ID_MISSING | approved | 19 |
+| mem_45916808 | EXPORT_ROW_LIMIT_SILENT | approved | 14 |
+| mem_b6bb3488 | REFUND_WINDOW_POLICY | approved | 14 |
+| mem_d3f58ef0 | PERM_ROLE_SYNC_DELAY | approved | 14 |
 
 ### category_coverage
 
@@ -72,6 +72,6 @@
 ## 交叉验证
 
 - 用 Python 独立复算 21 条记忆的半径，与 SQL 结果逐一比对：**0 处不一致**。
-- 全账本最大污染半径：**19**（记忆 `mem_ec2897da`）。
+- 全账本最大污染半径：**19**（记忆 `mem_09ba7ccc`）。
 - 结论：SQL 与 Python 两条路径得到同一个数，说明 join 逻辑没有写错。
 

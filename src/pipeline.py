@@ -45,10 +45,61 @@ class Pipeline:
         # 否则被评估的工单会自己写一张卡、下次复用自己 —— 那就是自证，不是泛化。
         self.allow_writes = allow_writes
         self.decision_seq = 0
+        # 账本卡 id -> Meko 侧记忆 id（live 下官方会发自己的 id，mock 下同卡 id）。
+        # 修正时要 update 的是官方那一条，所以必须记下来，不能靠拼字符串猜。
+        self._meko_mid = {}
+        # 治理动作的异常不吞、也不炸：记在这里，报告可查（例如 promote 无权限）
+        self.notes = []
 
     def _decision_id(self, ticket_id, repeat_idx):
         self.decision_seq += 1
         return f"dec_{ticket_id}_{repeat_idx}"
+
+    # ------------------------------------------------------------------
+    def _refresh_memory(self, existing, ticket, sol, conv):
+        """同一张单、同一根因，又解析出更好的做法 → 改写已存记忆（官方 memory_update）。
+
+        只改**尚未批准**的卡：已批准的内容是对外生效的承诺，改它必须重走审批，
+        不能借"更新"绕过人工闸门。这样更新路径本身也带上治理语义。
+        """
+        if not getattr(self, "allow_writes", False):
+            return None
+        if str(existing.status) == "approved":
+            return None
+        try:
+            merged = existing.to_dict()
+            merged.update({
+                "steps": sol["steps"],
+                "symptom": ticket["subject"] + " / " + ticket["body"][:80],
+                "product_version": ticket["product_version"],
+                "invalid_if": CANON_VERSION_INVALID,
+                "revision": int(existing.to_dict().get("revision", 0)) + 1,
+            })
+            mid = self._meko_mid.get(existing.id, existing.id)
+            ok = self.meko.memory_update(mid, merged, "resolver")
+            # 账本侧的正文同步改掉，避免"Meko 里改了、本地还是旧的"这种双写分叉
+            existing.steps = list(sol["steps"])
+            existing.symptom = merged["symptom"]
+            return ok
+        except Exception as exc:            # 更新失败不该让整条工单失败，但必须留痕
+            if hasattr(self, "notes"):
+                self.notes.append(f"memory_update failed for {existing.id}: {type(exc).__name__}")
+            return None
+
+    def _promote_memory(self, card):
+        """批准之后把这条记忆推进共享知识层（官方 memory_promote，单向）。
+
+        为什么在批准后而不是写入后：promote 是**扩大可见范围**的操作，
+        只有过了人工闸门的卡才有资格进入所有 agent 共用的一层。
+        """
+        mid = self._meko_mid.get(card.id, card.id)
+        try:
+            self.meko.memory_promote([mid], "human-reviewer")
+            return True
+        except Exception as exc:
+            if hasattr(self, "notes"):
+                self.notes.append(f"memory_promote failed for {card.id}: {type(exc).__name__}")
+            return False
 
     # ------------------------------------------------------------------
     def _evidence_agrees(self, ticket, card, category, min_signals=1):
@@ -233,15 +284,18 @@ class Pipeline:
             self.ledger.add(card)
             self.ledger.approve(card.id, by="auto", note="raw arm: no governance", allow_auto=True)
             approval_actor = "auto"
-            self.meko.memory_add(card.to_dict(), "resolver")
+            self._meko_mid[card.id] = self.meko.memory_add(card.to_dict(), "resolver")
             steps += 1
             card_id = card.id
         elif (arm in ("meko_gate", "meko_auto") and self.allow_writes
               and reused is None and sol["confidence"] >= 0.5):
             existing = self.ledger.find(ticket["id"], sol["root_cause"])
             if existing is not None:
-                # 同一声明已存在（可能正被拒在待审），不重复写入，也不重复烧 memory_add 额度
+                # 同一声明已存在（可能正被拒在待审）：不新建卡、也不重复烧 memory_add 额度。
+                # 但如果这次解析出了更好的做法，就把已存的那条**改写**掉，
+                # 而不是再堆一条几乎一样的记忆——这正是"同一问题不解决第二次"的机制层含义。
                 card_id = None
+                self._refresh_memory(existing, ticket, sol, conv)
             else:
                 card = MemoryCard(
                     ticket_id=ticket["id"], agent="resolver",
@@ -254,7 +308,7 @@ class Pipeline:
                     invalid_if=CANON_VERSION_INVALID,
                 )
                 self.ledger.add(card)
-                self.meko.memory_add(card.to_dict(), "resolver")
+                self._meko_mid[card.id] = self.meko.memory_add(card.to_dict(), "resolver")
                 steps += 1
                 card_id = card.id
 
@@ -299,6 +353,7 @@ class Pipeline:
                     self.ledger.approve(card.id, by="auto",
                                         note="auto arm: no human in the loop", allow_auto=True)
                     approval_actor = "auto"
+                    self._promote_memory(card)
                     steps += 1
                 elif self.reviewer is not None:
                     approved, note = self.reviewer(card, ticket, agree, second)
@@ -306,6 +361,7 @@ class Pipeline:
                         self.ledger.approve(card.id, by="human-reviewer", note=note,
                                             simulated=True)
                         approval_actor = "human-reviewer"
+                        self._promote_memory(card)
                     else:
                         card.status = "proposed"     # 留在待审，计入记忆负债
                         approval_actor = "human-reviewer"

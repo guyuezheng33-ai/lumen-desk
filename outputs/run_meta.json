@@ -26,6 +26,44 @@
     },
     "meko_auto": null
   },
+  "meko_usage": {
+    "baseline": {
+      "turns": 625,
+      "context_searches": 0,
+      "memory_searches": 0,
+      "kb_searches": 0,
+      "memory_adds": 0,
+      "memory_updates": 0,
+      "memory_promotions": 0,
+      "artifact_gets": 0,
+      "tokens_in": 9935,
+      "tokens_out": 6990
+    },
+    "meko_gate": {
+      "turns": 540,
+      "context_searches": 180,
+      "memory_searches": 0,
+      "kb_searches": 0,
+      "memory_adds": 21,
+      "memory_updates": 4,
+      "memory_promotions": 20,
+      "artifact_gets": 0,
+      "tokens_in": 187387,
+      "tokens_out": 5910
+    },
+    "meko_auto": {
+      "turns": 540,
+      "context_searches": 180,
+      "memory_searches": 0,
+      "kb_searches": 0,
+      "memory_adds": 21,
+      "memory_updates": 0,
+      "memory_promotions": 21,
+      "artifact_gets": 0,
+      "tokens_in": 187387,
+      "tokens_out": 5910
+    }
+  },
   "ledgers": {
     "baseline": {
       "total": 0,

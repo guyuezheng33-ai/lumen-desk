@@ -90,10 +90,37 @@ TOOL_MAP = {
     "conversation_add_message": "conversation_add_message",
     "memory_add": "memory_add",
     "memory_search": "memory_search",
+    "memory_update": "memory_update",
+    "memory_promote": "memory_promote",
     "knowledgebase_search": "knowledgebase_search",
     "context_search": "context_search",
     "artifact_put": "artifact_put",
+    "artifact_get": "artifact_get",
 }
+
+
+def card_text(card):
+    """把一张记忆卡压成官方 memory 工具接受的**一段文本**。
+
+    官方 ``memory_add`` 只收 ``text``（自然语言事实），不是结构化 JSON；
+    所以复用时的匹配对象是这段文本，而不是本地账本字段。字段顺序固定，
+    这样同一张卡每次序列化都一样，便于按文本去重与对账。
+    """
+    if isinstance(card, str):
+        return card
+    steps = card.get("steps") or []
+    step_txt = "；".join(f"{i}. {s}" for i, s in enumerate(steps, 1))
+    ev = card.get("evidence")
+    quote = ev.get("quote", "") if isinstance(ev, dict) else (ev or "")
+    return "\n".join([
+        f"根因：{card.get('root_cause', '')}",
+        f"症状：{card.get('symptom', '')}",
+        f"适用版本：{card.get('product_version', '')}",
+        f"失效条件：{card.get('invalid_if', '')}",
+        f"证据：{quote}",
+        f"修复步骤：{step_txt}",
+    ])
+
 
 
 class BaseMeko:
@@ -103,7 +130,9 @@ class BaseMeko:
 
     def __init__(self):
         self.usage = {"turns": 0, "context_searches": 0, "memory_searches": 0,
-                      "kb_searches": 0, "memory_adds": 0, "tokens_in": 0, "tokens_out": 0}
+                      "kb_searches": 0, "memory_adds": 0, "memory_updates": 0,
+                      "memory_promotions": 0, "artifact_gets": 0,
+                      "tokens_in": 0, "tokens_out": 0}
         self.traces = []
 
     def _trace(self, tool, agent, detail, latency_ms, tokens):
@@ -202,6 +231,37 @@ class MockMeko(BaseMeko):
         self._trace("memory_add", agent, card["id"], 60, est_tokens(card.get("symptom", "")))
         return card["id"]
 
+    def memory_update(self, memory_id, card, agent="resolver"):
+        """和官方 memory_update 对齐：按 id 原地改文本，不新增一条。"""
+        for i, m in enumerate(self.memories):
+            if str(m.get("id")) == str(memory_id):
+                merged = dict(m)
+                merged.update(dict(card))
+                merged["id"] = m.get("id")
+                merged["revision"] = int(m.get("revision", 0)) + 1
+                self.memories[i] = merged
+                self.usage["memory_updates"] += 1
+                self._trace("memory_update", agent, str(memory_id), 60,
+                            est_tokens(merged.get("symptom", "")))
+                return True
+        self.usage["memory_updates"] += 1
+        self._trace("memory_update", agent, f"miss:{memory_id}", 30, 0)
+        return False
+
+    def memory_promote(self, memory_ids, agent="human-reviewer"):
+        ids = [str(m) for m in memory_ids]
+        for m in self.memories:
+            if str(m.get("id")) in ids:
+                m["promoted"] = True
+        self.usage["memory_promotions"] += len(ids)
+        self._trace("memory_promote", agent, ",".join(ids), 50, 0)
+        return {"promoted": ids}
+
+    def artifact_get(self, content_hash, agent="auditor"):
+        self.usage["artifact_gets"] += 1
+        self._trace("artifact_get", agent, str(content_hash), 20, 0)
+        return self.artifacts.get(content_hash)
+
     def memory_search(self, query, k=5, agent="agent"):
         self.usage["memory_searches"] += 1
         self.usage["context_searches"] += 1
@@ -258,7 +318,12 @@ class MockMeko(BaseMeko):
         }
 
     def artifact_put(self, name, content, agent="auditor"):
+        """本地也按官方语义做内容寻址（sha256），这样 artifact_get 的用法在 mock 下同样成立。"""
+        import hashlib
+        blob = content.encode("utf-8") if isinstance(content, str) else bytes(content)
+        h = hashlib.sha256(blob).hexdigest()
         self.artifacts[name] = content
+        self.artifacts[h] = content
         self._trace("artifact_put", agent, name, 40, est_tokens(content))
         return name
 
@@ -306,6 +371,8 @@ class LiveMeko(BaseMeko):
         else:
             self._transport = transport
         self._req_id = 0
+        self._conv = ""            # 当前会话 id：官方多数工具接受 conversation_id，带上便于按会话归因
+        self._last_artifact_hash = None
 
     # ---------------- 传输与 JSON-RPC 调用 ----------------
     def _call(self, tool, arguments, agent):
@@ -491,18 +558,40 @@ class LiveMeko(BaseMeko):
         return hits
 
     # ---------------- 业务方法（签名与 MockMeko 对齐） ----------------
+    # 参数名一律按官方 MCP schema 逐个对齐（2026-12 核对 docs.mekodata.ai/reference/mcp-server）：
+    #   conversation_create      -> agent_id, session_id, title, run_id, metadata
+    #   conversation_add_message -> conversation_id, input, output, agent_id, seed
+    #   memory_add               -> text, conversation_id, agent_id, run_id, metadata
+    #   memory_search            -> query, conversation_id, agent_id, limit
+    #   memory_update            -> memory_id, text, conversation_id, agent_id
+    #   memory_promote           -> conversation_id, memory_ids, agent_id
+    #   knowledgebase_search     -> query, conversation_id, datapack_id, agent_id, limit
+    #   context_search           -> query, conversation_id, agent_id, limit, force_source
+    #   artifact_put             -> filename, content_base64, content_type, conversation_id, agent_id
+    #   artifact_get             -> content_hash, conversation_id, agent_id
+    # 早先这里写的是 card= / k= / name= 这类自定义键：mock 下毫无区别，
+    # live 下每次调用都会因缺必填字段被拒。参数名错=整条链跑不起来，所以单测直接断言键名。
+
     def conversation_create(self, agent, ticket_id, title=""):
         out = self._call("conversation_create", {
-            "agent": agent, "ticket_id": ticket_id, "title": title or ticket_id,
+            "agent_id": agent,
+            "session_id": ticket_id,          # 官方去重键：同单据重连同一会话，不新建
+            "title": title or ticket_id,
         }, agent)
-        if isinstance(out, dict):
-            return out.get("id") or out.get("conversation_id")
-        return out
+        conv = out.get("id") or out.get("conversation_id") if isinstance(out, dict) else out
+        if conv and not self._conv:
+            self._conv = str(conv)
+        return conv
 
     def conversation_add_message(self, conv_id, role, content, agent="agent"):
-        out = self._call("conversation_add_message", {
-            "conv_id": conv_id, "role": role, "content": content, "agent": agent,
-        }, agent)
+        """官方一调用存一轮「用户问 + agent 答」，这里按 role 分别填 input / output。"""
+        conv = conv_id or self._conv
+        args = {"agent_id": agent, "conversation_id": conv}
+        if role == "user":
+            args["input"] = content
+        else:
+            args["output"] = content
+        out = self._call("conversation_add_message", args, agent)
         self.usage["turns"] += 1
         t = est_tokens(content)
         self.usage["tokens_in" if role == "user" else "tokens_out"] += t
@@ -511,32 +600,62 @@ class LiveMeko(BaseMeko):
         return True
 
     def memory_add(self, card, agent="resolver"):
-        out = self._call("memory_add", {"card": card, "agent": agent}, agent)
+        args = {"text": card_text(card), "agent_id": agent}
+        if self._conv:
+            args["conversation_id"] = self._conv
+        out = self._call("memory_add", args, agent)
         self.usage["memory_adds"] += 1
-        if isinstance(out, dict):
-            return out.get("id") or card.get("id")
-        return card.get("id")
+        mid = out.get("id") or out.get("memory_id") if isinstance(out, dict) else None
+        # 官方文本存储会生成自己的 id；本地账本记它，才能在修正时精确 update 同一条
+        return mid or (card.get("id") if isinstance(card, dict) else card)
+
+    def memory_update(self, memory_id, card, agent="resolver"):
+        """把一条已存记忆的文本换成修正后的内容（官方：memory_id + text）。"""
+        args = {"memory_id": str(memory_id), "text": card_text(card), "agent_id": agent}
+        if self._conv:
+            args["conversation_id"] = self._conv
+        out = self._call("memory_update", args, agent)
+        return bool(out) if not isinstance(out, dict) else bool(
+            out.get("ok", out.get("updated", True)))
+
+    def memory_promote(self, memory_ids, agent="human-reviewer"):
+        args = {"memory_ids": [str(m) for m in memory_ids], "agent_id": agent}
+        if self._conv:
+            args["conversation_id"] = self._conv
+        out = self._call("memory_promote", args, agent)
+        return out
 
     def memory_search(self, query, k=5, agent="agent"):
-        out = self._call("memory_search", {"query": query, "k": k, "agent": agent}, agent)
+        args = {"query": query, "agent_id": agent, "limit": k}
+        if self._conv:
+            args["conversation_id"] = self._conv
+        out = self._call("memory_search", args, agent)
         self.usage["memory_searches"] += 1
         self.usage["context_searches"] += 1
-        items = out.get("results") or out.get("memory") if isinstance(out, dict) else out
+        items = (out.get("results") or out.get("memory")) if isinstance(out, dict) else out
         return self._normalize_hits(items)[:k]
 
     def knowledgebase_search(self, query, k=3, agent="agent"):
-        out = self._call("knowledgebase_search", {"query": query, "k": k, "agent": agent}, agent)
+        args = {"query": query, "agent_id": agent, "limit": k}
+        if self._conv:
+            args["conversation_id"] = self._conv
+        out = self._call("knowledgebase_search", args, agent)
         self.usage["kb_searches"] += 1
         self.usage["context_searches"] += 1
-        items = out.get("results") or out.get("knowledge") if isinstance(out, dict) else out
+        items = (out.get("results") or out.get("knowledge")) if isinstance(out, dict) else out
         return self._normalize_hits(items)[:k]
 
-    def context_search(self, query, k=5, agent="agent"):
-        out = self._call("context_search", {"query": query, "k": k, "agent": agent}, agent)
+    def context_search(self, query, k=5, agent="agent", force_source="auto"):
+        args = {"query": query, "agent_id": agent, "limit": k, "force_source": force_source}
+        if self._conv:
+            args["conversation_id"] = self._conv
+        out = self._call("context_search", args, agent)
         self.usage["context_searches"] += 1
         mem = self._normalize_hits(out.get("memory", [])) if isinstance(out, dict) else []
-        kb = self._normalize_hits(out.get("knowledge", [])) if isinstance(out, dict) else []
-        conv = self._normalize_hits(out.get("conversations", [])) if isinstance(out, dict) else []
+        kb = self._normalize_hits(out.get("knowledge_base", out.get("knowledge", []))) \
+            if isinstance(out, dict) else []
+        conv = self._normalize_hits(out.get("conversation", out.get("conversations", []))) \
+            if isinstance(out, dict) else []
         best = max([s for s, _ in mem[:k]] + [s for s, _ in kb[:k]] + [0.0])
         bucket = (out.get("match_quality") if isinstance(out, dict) and out.get("match_quality")
                   else quality_bucket(best))
@@ -552,8 +671,26 @@ class LiveMeko(BaseMeko):
         }
 
     def artifact_put(self, name, content, agent="auditor"):
-        self._call("artifact_put", {"name": name, "content": content, "agent": agent}, agent)
+        import base64
+        blob = content.encode("utf-8") if isinstance(content, str) else bytes(content)
+        args = {
+            "filename": name,
+            "content_base64": base64.b64encode(blob).decode("ascii"),
+            "content_type": "text/markdown; charset=utf-8",
+            "agent_id": agent,
+        }
+        if self._conv:
+            args["conversation_id"] = self._conv
+        out = self._call("artifact_put", args, agent)
+        self._last_artifact_hash = (out.get("content_hash") if isinstance(out, dict) else None)
         return name
+
+    def artifact_get(self, content_hash, agent="auditor"):
+        args = {"content_hash": content_hash, "agent_id": agent}
+        if self._conv:
+            args["conversation_id"] = self._conv
+        return self._call("artifact_get", args, agent)
+
 
 
 def build_client(mode="mock", knowledge_dir=None, state_path=None, root_causes=None,

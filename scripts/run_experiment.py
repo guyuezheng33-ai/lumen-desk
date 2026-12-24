@@ -175,6 +175,7 @@ def main():
                    "decisions": len(all_rows), "tickets": len(tickets),
                    "price_in": PRICE_IN, "price_out": PRICE_OUT,
                    "reviewer": meta["reviewer"],
+                   "meko_usage": {a: m.usage for a, m in mekos.items()},
                    "ledgers": {a: l.stats() for a, l in ledgers.items()}}, f, ensure_ascii=False, indent=2)
 
     audit, picked = report.build_audit(all_rows, mekos["meko_gate"], ledgers["meko_gate"], tickets_by_id)
