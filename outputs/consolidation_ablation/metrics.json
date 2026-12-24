@@ -1,0 +1,86 @@
+{
+  "protocol": "learn on 36 dev tickets -> compress to one brief (budget 320 tok) -> evaluate on 12 holdout, allow_writes=False",
+  "playbook": {
+    "tokens": 286,
+    "cards_used": 5,
+    "dropped": [
+      "REFUND_WINDOW_POLICY",
+      "INV_ROUNDING_DRIFT",
+      "SUB_RENEWAL_GRACE",
+      "AUTH_TOKEN_CACHE_STALE",
+      "SHIP_TRACKING_STALE",
+      "AUTH_PASSWORD_RESET_LOOP",
+      "EXPORT_TZ_SHIFT",
+      "PERM_SCOPE_ESCALATION",
+      "REFUND_PARTIAL_ALLOCATION",
+      "SHIP_WRONG_WAREHOUSE",
+      "SUB_SEAT_PRORATION"
+    ],
+    "budget": 320
+  },
+  "arms": {
+    "cold": {
+      "decisions": 12,
+      "tokens_per_task": 1056.4,
+      "steps": 7.0,
+      "quality_0_2": 1.833,
+      "root_acc": 0.917,
+      "reuse_rate": 0.0
+    },
+    "brief": {
+      "decisions": 12,
+      "tokens_per_task": 1345.4,
+      "steps": 7.0,
+      "quality_0_2": 1.667,
+      "root_acc": 0.833,
+      "reuse_rate": 0.0
+    },
+    "brief1": {
+      "decisions": 12,
+      "tokens_per_task": 1112.3,
+      "steps": 7.0,
+      "quality_0_2": 1.667,
+      "root_acc": 0.833,
+      "reuse_rate": 0.0
+    },
+    "warm": {
+      "decisions": 12,
+      "tokens_per_task": 1172.5,
+      "steps": 4.92,
+      "quality_0_2": 2.0,
+      "root_acc": 1.0,
+      "reuse_rate": 0.75
+    }
+  },
+  "brief1_coverage": 10,
+  "vs_cold": {
+    "brief": {
+      "tokens_mean": 289,
+      "steps_mean_drop": 0,
+      "n_pairs": 12
+    },
+    "brief1": {
+      "tokens_mean": 55.9,
+      "steps_mean_drop": 0,
+      "n_pairs": 12
+    }
+  },
+  "criteria": {
+    "brief": {
+      "tokens_pct": 0.274,
+      "acc_not_worse": false,
+      "token_uplift_lt_12pct": false,
+      "efficiency_gain": false,
+      "verdict": "KEEP-OFF"
+    },
+    "brief1": {
+      "tokens_pct": 0.053,
+      "acc_not_worse": false,
+      "token_uplift_lt_12pct": true,
+      "efficiency_gain": false,
+      "verdict": "KEEP-OFF"
+    }
+  },
+  "verdict": "none",
+  "rows": 48
+}

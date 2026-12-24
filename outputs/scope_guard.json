@@ -5,16 +5,16 @@
   "by_id_denied": 2,
   "control_leaks": 1,
   "scopes": {
-    "tenant": "mem_accef1dc",
-    "fleet": "mem_ee285bd2",
-    "agent": "mem_4c49cb35"
+    "tenant": "mem_1eb49157",
+    "fleet": "mem_00b26b29",
+    "agent": "mem_83d266d7"
   },
   "rows": [
     {
       "path": "search",
       "reader": "triage",
       "returned": [
-        "mem_ee285bd2"
+        "mem_00b26b29"
       ],
       "leaked": false
     },
@@ -22,7 +22,7 @@
       "path": "search",
       "reader": "resolver",
       "returned": [
-        "mem_ee285bd2"
+        "mem_00b26b29"
       ],
       "leaked": false
     },
@@ -30,8 +30,8 @@
       "path": "search",
       "reader": "specialist",
       "returned": [
-        "mem_ee285bd2",
-        "mem_4c49cb35"
+        "mem_00b26b29",
+        "mem_83d266d7"
       ],
       "leaked": false
     },
@@ -39,30 +39,30 @@
       "path": "search",
       "reader": "auditor",
       "returned": [
-        "mem_accef1dc",
-        "mem_ee285bd2",
-        "mem_4c49cb35"
+        "mem_1eb49157",
+        "mem_00b26b29",
+        "mem_83d266d7"
       ],
       "leaked": false
     },
     {
       "path": "get_by_id",
       "reader": "resolver",
-      "card": "mem_accef1dc",
+      "card": "mem_1eb49157",
       "allowed": false,
       "note": "拒绝"
     },
     {
       "path": "get_by_id",
       "reader": "auditor",
-      "card": "mem_accef1dc",
+      "card": "mem_1eb49157",
       "allowed": true,
       "note": "读到（有权）"
     },
     {
       "path": "get_by_id",
       "reader": "specialist",
-      "card": "mem_accef1dc",
+      "card": "mem_1eb49157",
       "allowed": false,
       "note": "拒绝"
     },

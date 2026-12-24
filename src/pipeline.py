@@ -31,13 +31,18 @@ def visible_ticket(ticket):
 
 class Pipeline:
     def __init__(self, meko, ledger, model, root_causes, all_knowledge_text="", approval="gate",
-                 reviewer=None, allow_writes=True, links=False):
+                 reviewer=None, allow_writes=True, links=False, injected_context=""):
         self.meko = meko
         self.ledger = ledger
         self.model = model
         self.rc = root_causes
         self.corpus = all_knowledge_text
         self.approval = approval      # gate | auto
+        # 常驻简令（把账本压成几百 token 的交接便签）：默认空。
+        # 它模拟"新 agent 上岗第一天手里那页纸"——不做检索也能拿到历史处置的骨架。
+        # 打开方式见 scripts/consolidation_ablation.py，主线上是否启用看消融结果。
+        self.injected_context = injected_context or ""
+        self.injected_picks = 0      # 按单取条时，真正注入过简令的单数
         # 链接一跳扩散：默认关闭。实测在这份数据上只多捞回 2 张真重复单（151→155 次复用、
         # 步数 4.91→4.84、误复用 3.3%→3.2%），增益小于维护成本，所以做成开关而不是默认路径；
         # 打开方式 `python scripts/run_experiment.py --links on`，对照数据在 outputs/links_ablation/。
@@ -63,6 +68,25 @@ class Pipeline:
     def _decision_id(self, ticket_id, repeat_idx):
         self.decision_seq += 1
         return f"dec_{ticket_id}_{repeat_idx}"
+
+    def _ctx(self, arm_context, ticket=None):
+        """把常驻简令拼在检索到的证据前面。
+
+        顺序是有意的：简令是"背景"（谁都知道个大概），检索命中是"证据"（这单的具体依据），
+        证据放后面离问题更近。没有简令时原样返回，保证不改变既有臂的行为。
+
+        `injected_context` 允许传一个可调用对象（ticket -> 文本）：
+        整页常驻会把别的根因的词汇一起塞进输入，按单取一条才有意义，
+        而"取哪一条"必须在看到工单之后才能定。
+        """
+        inj = self.injected_context
+        if callable(inj):
+            inj = inj(ticket or {}) or ""
+            self.injected_picks += int(bool(inj))
+        if not inj:
+            return arm_context
+        block = "【值班简令】\n" + inj
+        return block + "\n" + (arm_context or "")
 
     # ------------------------------------------------------------------
     def _refresh_memory(self, existing, ticket, sol, conv):
@@ -169,6 +193,7 @@ class Pipeline:
 
         ctx = None
         arm_context = None       # 真正塞进模型输入的检索文本（Full / RAG 两臂）
+        ctx_in = None            # 拼上常驻简令后的输入；只有带记忆的臂才会算它
         reused = None
         match_quality = "n/a"
         candidates = []          # governance arms: collect first, decide after tuning
@@ -290,7 +315,8 @@ class Pipeline:
             steps += verify_steps
         else:
             hint = reused.to_dict() if reused else None
-            sol = self.model.solve(ticket, family="a", memory_hit=hint, context=arm_context)
+            ctx_in = self._ctx(arm_context, ticket)
+            sol = self.model.solve(ticket, family="a", memory_hit=hint, context=ctx_in)
             _account(sol)
             steps += 1
             if reused is not None:
@@ -310,7 +336,8 @@ class Pipeline:
         if sol["confidence"] < 0.6 and reused is None:
             escalated = True
             steps += 1
-            sol = self.model.solve(ticket, family="b", context=arm_context)
+            sol = self.model.solve(ticket, family="b",
+                                   context=(ctx_in if ctx_in is not None else arm_context))
             _account(sol)
             steps += len(sol["steps"])
             verify_steps = len(sol["steps"])
@@ -377,10 +404,10 @@ class Pipeline:
 
                 # 双家族独立判断：这是**提交给人工复核的证据**，不是审批本身
                 if hasattr(self.model, "cross_check"):
-                    agree, second = self.model.cross_check(ticket, sol, context=arm_context)
+                    agree, second = self.model.cross_check(ticket, sol, context=ctx_in)
                     _account(second)
                 else:
-                    second = self.model.solve(ticket, family="b", context=arm_context)
+                    second = self.model.solve(ticket, family="b", context=ctx_in)
                     _account(second)
                     agree = second["root_cause"] == sol["root_cause"]
                 review_root = second["root_cause"]

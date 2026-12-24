@@ -7,9 +7,9 @@
 | dec_TCK-101_0 | TCK-101 | 首次 | — | 1,297 | 370 | human-reviewer | 正确 |
 | dec_TCK-102_0 | TCK-102 | 首次 | — | 1,251 | 370 | human-reviewer | 正确 |
 | dec_TCK-104_0 | TCK-104 | 首次 | — | 1,308 | 370 | human-reviewer | 正确 |
-| dec_TCK-110_0 | TCK-110 | 复用 | mem_5ce2e157 | 1,159 | 240 | none | 正确 |
-| dec_TCK-111_0 | TCK-111 | 复用 | mem_69f28bba | 1,299 | 240 | none | 正确 |
-| dec_TCK-112_0 | TCK-112 | 复用 | mem_5ce2e157 | 1,014 | 240 | none | 正确 |
+| dec_TCK-110_0 | TCK-110 | 复用 | mem_2c56b877 | 1,159 | 240 | none | 正确 |
+| dec_TCK-111_0 | TCK-111 | 复用 | mem_b19e93f2 | 1,299 | 240 | none | 正确 |
+| dec_TCK-112_0 | TCK-112 | 复用 | mem_2c56b877 | 1,014 | 240 | none | 正确 |
 | dec_TCK-106_0 | TCK-106 | 首次 | — | 1,420 | 370 | human-reviewer | 正确 |
 | dec_TCK-118_0 | TCK-118 | 首次 | — | 1,390 | 370 | human-reviewer | 正确 |
 | dec_TCK-107_0 | TCK-107 | 首次 | — | 1,269 | 370 | human-reviewer | 正确 |
@@ -19,10 +19,10 @@
 
 ```
 decision_id = dec_TCK-101_0
-conversation_create        triage     conv_87b83913                                         30.0ms      0tok
-conversation_add_message   triage     conv_87b83913/user                                    40.0ms     51tok
-conversation_add_message   triage     conv_87b83913/assistant                               40.0ms     18tok
-conversation_add_message   resolver   conv_87b83913/assistant                               40.0ms     15tok
+conversation_create        triage     conv_af2859f0                                         30.0ms      0tok
+conversation_add_message   triage     conv_af2859f0/user                                    40.0ms     51tok
+conversation_add_message   triage     conv_af2859f0/assistant                               40.0ms     18tok
+conversation_add_message   resolver   conv_af2859f0/assistant                               40.0ms     15tok
 ```
 
 ## 账本状态

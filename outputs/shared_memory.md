@@ -8,37 +8,37 @@
 
 1. 账本臂 21 条记忆里，**19 条被决策复用**，共 **151 次**命中。
 2. 其中 **8 条记忆被「另一张工单」的决策复用**，合计 **75 次跨工单命中**——写入身份是 `resolver`，检索身份是 `triage`，所以跨工单即跨 agent。
-3. 同一 conversation 内出现两个身份：`conv_87b83913`（resolver, triage），共 1 条 trace 出现 ≥2 个身份（本节选只展开 1 条）。
+3. 同一 conversation 内出现两个身份：`conv_af2859f0`（resolver, triage），共 1 条 trace 出现 ≥2 个身份（本节选只展开 1 条）。
 4. 口径边界：同账号同 datapack 共享；不声称跨账号隔离（acl_verified=false）。
 
 ## 复用最多的记忆（前 10）
 
 | memory_id | 根因 | 写入身份 | 来源工单 | 复用它的工单数 | 跨工单决策数 |
 |---|---|---|---|---|---|
-| `mem_2027cce5` | INV_TAX_ID_MISSING | resolver | TCK-131 | 3 | 15 |
-| `mem_5ce2e157` | PAY_DUPLICATE_CHARGE | resolver | TCK-107 | 3 | 15 |
-| `mem_659f1a42` | EXPORT_ROW_LIMIT_SILENT | resolver | TCK-145 | 2 | 10 |
-| `mem_b079cf54` | PERM_ROLE_SYNC_DELAY | resolver | TCK-137 | 2 | 10 |
-| `mem_f8c56ef9` | REFUND_WINDOW_POLICY | resolver | TCK-121 | 2 | 10 |
-| `mem_3085847b` | INV_ROUNDING_DRIFT | resolver | TCK-132 | 1 | 5 |
-| `mem_69f28bba` | PAY_DUPLICATE_CHARGE | resolver | TCK-109 | 1 | 5 |
-| `mem_7d9a60a9` | SUB_RENEWAL_GRACE | resolver | TCK-125 | 1 | 5 |
+| `mem_2c56b877` | PAY_DUPLICATE_CHARGE | resolver | TCK-107 | 3 | 15 |
+| `mem_cacf7edc` | INV_TAX_ID_MISSING | resolver | TCK-131 | 3 | 15 |
+| `mem_6227e173` | REFUND_WINDOW_POLICY | resolver | TCK-121 | 2 | 10 |
+| `mem_b10125ca` | EXPORT_ROW_LIMIT_SILENT | resolver | TCK-145 | 2 | 10 |
+| `mem_bc8bc9f0` | PERM_ROLE_SYNC_DELAY | resolver | TCK-137 | 2 | 10 |
+| `mem_0b02b85b` | INV_ROUNDING_DRIFT | resolver | TCK-132 | 1 | 5 |
+| `mem_a5e6b47e` | SUB_RENEWAL_GRACE | resolver | TCK-125 | 1 | 5 |
+| `mem_b19e93f2` | PAY_DUPLICATE_CHARGE | resolver | TCK-109 | 1 | 5 |
 
 ## 同一条记忆的两侧回执（举证链）
 
-记忆 `mem_2027cce5`（根因 `INV_TAX_ID_MISSING`）由 `resolver` 在 TCK-131 上写入；随后被以下决策以 `triage` 身份检索命中并采用：
+记忆 `mem_2c56b877`（根因 `PAY_DUPLICATE_CHARGE`）由 `resolver` 在 TCK-107 上写入；随后被以下决策以 `triage` 身份检索命中并采用：
 
 | decision_id | 工单 | 命中该卡 | 步数 | token |
 |---|---|---|---|---|
-| `dec_TCK-133_0` | TCK-133 | `mem_2027cce5` | 4 | 1339 |
-| `dec_TCK-134_0` | TCK-134 | `mem_2027cce5` | 5 | 1305 |
-| `dec_TCK-136_0` | TCK-136 | `mem_2027cce5` | 5 | 1211 |
+| `dec_TCK-110_0` | TCK-110 | `mem_2c56b877` | 4 | 1159 |
+| `dec_TCK-112_0` | TCK-112 | `mem_2c56b877` | 4 | 1014 |
+| `dec_TCK-128_0` | TCK-128 | `mem_2c56b877` | 4 | 1279 |
 
 对应 usage 记录（账本内，`decision_id` 可回查）：
-- `dec_TCK-133_0` @ TCK-133
-- `dec_TCK-134_0` @ TCK-134
-- `dec_TCK-136_0` @ TCK-136
-- `dec_TCK-131_1` @ TCK-131
+- `dec_TCK-110_0` @ TCK-110
+- `dec_TCK-112_0` @ TCK-112
+- `dec_TCK-128_0` @ TCK-128
+- `dec_TCK-107_1` @ TCK-107
 
 ## 复现
 

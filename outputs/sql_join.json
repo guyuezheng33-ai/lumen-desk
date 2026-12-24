@@ -19,32 +19,32 @@
       ],
       "rows": [
         [
-          "mem_2027cce5",
-          "INV_TAX_ID_MISSING",
-          "approved",
-          19
-        ],
-        [
-          "mem_5ce2e157",
+          "mem_2c56b877",
           "PAY_DUPLICATE_CHARGE",
           "approved",
           19
         ],
         [
-          "mem_659f1a42",
+          "mem_cacf7edc",
+          "INV_TAX_ID_MISSING",
+          "approved",
+          19
+        ],
+        [
+          "mem_6227e173",
+          "REFUND_WINDOW_POLICY",
+          "approved",
+          14
+        ],
+        [
+          "mem_b10125ca",
           "EXPORT_ROW_LIMIT_SILENT",
           "approved",
           14
         ],
         [
-          "mem_b079cf54",
+          "mem_bc8bc9f0",
           "PERM_ROLE_SYNC_DELAY",
-          "approved",
-          14
-        ],
-        [
-          "mem_f8c56ef9",
-          "REFUND_WINDOW_POLICY",
           "approved",
           14
         ]
