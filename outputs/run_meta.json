@@ -36,6 +36,8 @@
       "memory_updates": 0,
       "memory_promotions": 0,
       "artifact_gets": 0,
+      "kb_uploads": 0,
+      "selflearning_checks": 0,
       "tokens_in": 9935,
       "tokens_out": 6990
     },
@@ -47,7 +49,9 @@
       "memory_adds": 21,
       "memory_updates": 4,
       "memory_promotions": 20,
-      "artifact_gets": 0,
+      "artifact_gets": 151,
+      "kb_uploads": 0,
+      "selflearning_checks": 0,
       "tokens_in": 187387,
       "tokens_out": 5910
     },
@@ -60,6 +64,8 @@
       "memory_updates": 0,
       "memory_promotions": 21,
       "artifact_gets": 0,
+      "kb_uploads": 0,
+      "selflearning_checks": 0,
       "tokens_in": 187387,
       "tokens_out": 5910
     }

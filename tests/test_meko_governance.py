@@ -78,3 +78,34 @@ def test_approved_card_is_not_silently_rewritten(data):
     pipe.run_ticket(t, arm="meko_gate", repeat_idx=0)
     pipe.run_ticket(t, arm="meko_gate", repeat_idx=1)
     assert meko.usage["memory_updates"] == 0       # 已生效的记忆要改必须重走审批
+
+
+def test_reuse_pulls_dossier_back_from_shared_context(data):
+    """复用一张卡时，要把它的卷宗从共享上下文取回来——artifacts 不能只写不读。"""
+    from src.ledger import MemoryCard
+
+    rep = next(t for t in data["tickets"] if t["is_repeat"])
+    led = Ledger()
+    card = MemoryCard(
+        ticket_id=rep["id"], agent="resolver",
+        symptom=rep["subject"] + " / " + rep["body"][:80],
+        root_cause=rep["ground_truth_root_cause"],
+        steps=["核对账户币种", "重放结算任务"],
+        evidence_conv="conv_seed", evidence_quote=rep["body"][:90],
+        product_version=rep["product_version"],
+        invalid_if="版本 >= 4.4 已由配置中心兜底",
+    )
+    led.add(card)
+    led.approve(card.id, by="human-reviewer", note="seed", simulated=True)
+
+    meko = build_client("mock", knowledge_dir=data["kb"], root_causes=data["rc"])
+    meko.memory_add(card.to_dict(), "resolver")
+    meko.artifacts["sha_demo"] = f"# 审批卷宗 {card.id}\n- 客户原话：…"
+    pipe = Pipeline(meko, led, data["model"], data["rc"],
+                    all_knowledge_text=data["corpus"], approval="gate")
+    pipe._artifact_hash[card.id] = "sha_demo"
+
+    row = pipe.run_ticket(rep, arm="meko_gate", repeat_idx=0)
+    assert row["reused_memory"] == card.id
+    assert meko.usage["artifact_gets"] == 1
+    assert card.id in (pipe._dossier_seen or "")

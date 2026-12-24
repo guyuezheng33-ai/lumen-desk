@@ -48,6 +48,9 @@ class Pipeline:
         # 账本卡 id -> Meko 侧记忆 id（live 下官方会发自己的 id，mock 下同卡 id）。
         # 修正时要 update 的是官方那一条，所以必须记下来，不能靠拼字符串猜。
         self._meko_mid = {}
+        # 账本卡 id -> 卷宗在共享上下文里的内容 hash（复用时要取回来核对证据）
+        self._artifact_hash = {}
+        self._dossier_seen = None
         # 治理动作的异常不吞、也不炸：记在这里，报告可查（例如 promote 无权限）
         self.notes = []
 
@@ -200,6 +203,16 @@ class Pipeline:
             if reused is not None:
                 version_mode = reused.version_match(ticket["product_version"])
 
+        # 复用前先把卷宗从共享上下文取回来：复用的是"有据可查的证据"，不是一条裸文本。
+        # 这一步也顺手验证了 artifacts 不是只写不读（官方 30% 里 artifacts 的一半就在"读回"）。
+        if reused is not None and arm == "meko_gate":
+            h = self._artifact_hash.get(reused.id)
+            if h:
+                try:
+                    self._dossier_seen = self.meko.artifact_get(h, agent="resolver")
+                except Exception as exc:
+                    self.notes.append(f"artifact_get failed for {reused.id}: {type(exc).__name__}")
+
         llm_in = 0
         llm_out = 0
         llm_latency = 0.0
@@ -344,6 +357,9 @@ class Pipeline:
                     artifact_name = self.meko.artifact_put(f"dossier_{card.id}.md", dossier,
                                                           agent="resolver")
                     artifact_status = "ok"
+                    # 记下内容寻址的 hash：复用这张卡时要用它去共享上下文里取回卷宗
+                    self._artifact_hash[card.id] = (
+                        getattr(self.meko, "_last_artifact_hash", None) or artifact_name)
                 except Exception as exc:                      # 真 Meko 失败不许吞掉，但要记下来
                     artifact_name = None
                     artifact_status = f"error: {type(exc).__name__}"

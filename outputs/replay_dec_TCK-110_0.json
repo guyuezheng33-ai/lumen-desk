@@ -9,7 +9,7 @@
     "tokens_total": "10489"
   },
   "after": {
-    "reused_memory": "mem_09ba7ccc",
+    "reused_memory": "mem_f6182996",
     "pred_root": "PAY_DUPLICATE_CHARGE",
     "root_correct": 1,
     "steps": 4,

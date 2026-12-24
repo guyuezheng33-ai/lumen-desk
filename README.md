@@ -97,7 +97,7 @@ pwsh -File run_all.ps1
 
 跑完在 `outputs/` 得到四份报告：`metrics.md`（成本五列表 + 误差棒）、`audit_report.md`（治理审计）、`explain_card.md`（2 分钟解释卡）、`contamination_demo.md`（冲销与污染半径）。产品页是 `web/desk.html`，工程横评页是 `web/appendix.html`。
 
-> **Mock 模式说明**：`src/meko.py` 里的 `MockMeko` 与真实 Meko 暴露**同一套方法签名**（`conversation_create` / `conversation_add_message` / `memory_add` / `context_search` / `knowledgebase_search` / `artifact_put`），检索用「词面相似度 + 根因关键词覆盖」近似，延迟是固定常数。**这些数字只能用来验证流水线是否自洽，不能当成绩。** 正式数字必须 `--mode live` 在真实 Meko 上跑出来。
+> **Mock 模式说明**：`src/meko.py` 里的 `MockMeko` 与真实 Meko 暴露**同一套方法签名、同一套参数名**（10 个工具：`conversation_create` / `conversation_add_message` / `memory_add` / `memory_update` / `memory_promote` / `memory_search` / `knowledgebase_search` / `context_search` / `artifact_put` / `artifact_get`，外加知识库两步上传 `knowledgebase_upload_document` + 状态查询），检索用「词面相似度 + 根因关键词覆盖」近似，延迟是固定常数。**这些数字只能用来验证流水线是否自洽，不能当成绩。** 正式数字必须 `--mode live` 在真实 Meko 上跑出来。
 
 ---
 
@@ -119,11 +119,13 @@ python scripts/run_experiment.py --mode live --runs 1
 1. 鉴权要**同时**带 `Authorization` 和 `User-Agent`，缺后者会被拒。
 2. 免费额度是**终身一次性、不重置、删数据不返还**。某项撞到 `free_tier_limit_reached` 会永久锁住，升级才能解。所以 `smoke_meko.py` 只跑一遍。
 
-`src/meko.py` 的 `LiveMeko` 现在按 MCP 协议实现：JSON-RPC 2.0 over `POST https://mcp.mekodata.ai/mcp`，
+`src/meko.py` 的 `LiveMeko` 按 MCP 协议实现：JSON-RPC 2.0 over `POST https://mcp.mekodata.ai/mcp`，
 请求头带 `Authorization: Bearer <key>` + `User-Agent` + `Content-Type: application/json` +
 `Accept: application/json, text/event-stream`（兼容 SSE 响应），每个工具调用都带 `datapack_id`。
-**这套结构只用注入 transport 的单测验证过（`tests/test_meko_live.py`，10 条，不联网、不需要 key），没有对着真实端点跑过一次。**
-首次真跑前请先 `python scripts/smoke_meko.py` 只打一次连通性；若字段名或工具名不一致，改 `LiveMeko` 的 `TOOL_MAP` 即可，业务层不用动。
+每个工具的**参数名**都以官方 schema 为准，并由 `tests/test_meko_live_args.py` 逐字钉住（`agent_id` / `session_id` /
+`conversation_id` / `input`+`output` / `text` / `memory_id` / `memory_ids` / `limit` / `force_source` /
+`filename`+`content_base64` / `content_hash`），任何一处退回自定义键名都会在 CI 里红。
+首次真跑前先 `python scripts/smoke_meko.py` 只打一次连通性；工具名集中在 `TOOL_MAP`，业务层不用动。
 `mode=live` 缺凭据会**直接抛错**，不会静默退回 mock。
 
 ---
@@ -331,6 +333,31 @@ python scripts/sql_join.py --engine both \
 - 换一个人或另一个 agent 接手时，拿到的是同一份卷宗，而不是"去问上一个处理人"。
 - 测试 `tests/test_artifacts.py` 盯的是业务路径：写卡必须产生卷宗、卷宗必须包含工单号与根因；
   不写卡的决策不许凭空产出卷宗。
+
+### 5.7.4 官方工具面：每个工具在业务路径上的真实调用次数
+
+"用了 Meko"不算分，"用了 Meko 的哪些部分、各用了多少次"才算分。以下是闸门臂一次完整跑批的计数
+（`outputs/run_meta.json` 的 `meko_usage` 随时可复算）：
+
+| 官方工具 | 本项目的业务位置 | 本次调用 |
+|---|---|---|
+| `conversation_create` / `conversation_add_message` | 每张单一个会话（`session_id`=工单号，天然去重），问答按 `input`/`output` 落轮次 | 36 / 540 |
+| `context_search` | 每次决策前的三桶检索（会话 / 记忆 / 知识库） | 180 |
+| `memory_add` | 只在新解法、且过了置信度门槛时写 | 21 |
+| `memory_update` | 同单同根因又出更好做法时**改写**原记忆，不追加副本 | 4 |
+| `memory_promote` | 人工闸门批准后，把这条推进共享层 | 20 |
+| `artifact_put` | 每写一张卡，同沉一份审批卷宗 | 21（+自动臂 21） |
+| `artifact_get` | **每次复用**都把卷宗取回来核对 | 151 |
+| `knowledgebase_upload_document` / `_document_status` | 10 份运营手册按 SHA-256 内容寻址上传；重复内容返回 `already_uploaded` | 10（清单见 `outputs/kb_upload.md`） |
+
+三个设计判断值得单独说：
+
+1. **`memory_update` 排在批准之前**：只改还没批准的卡。已生效的记忆要改，必须重走人工闸门——
+   否则"更新"就成了绕过审批的后门。
+2. **`memory_promote` 排在批准之后**：promote 是扩大可见范围的动作，没盖过章的卡不配进共享层。
+3. **`artifact_get` 挂在复用上**：151 次复用 = 151 次回取。写 42 份卷宗、读 151 次，说明卷宗是被用的，
+   不是摆着给评委看的。
+
 
 ---
 

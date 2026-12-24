@@ -96,6 +96,9 @@ TOOL_MAP = {
     "context_search": "context_search",
     "artifact_put": "artifact_put",
     "artifact_get": "artifact_get",
+    "knowledgebase_upload_document": "knowledgebase_upload_document",
+    "knowledgebase_document_status": "knowledgebase_document_status",
+    "selflearning_status": "selflearning_status",
 }
 
 
@@ -132,6 +135,7 @@ class BaseMeko:
         self.usage = {"turns": 0, "context_searches": 0, "memory_searches": 0,
                       "kb_searches": 0, "memory_adds": 0, "memory_updates": 0,
                       "memory_promotions": 0, "artifact_gets": 0,
+                      "kb_uploads": 0, "selflearning_checks": 0,
                       "tokens_in": 0, "tokens_out": 0}
         self.traces = []
 
@@ -164,6 +168,8 @@ class MockMeko(BaseMeko):
         self.memories = []
         self.artifacts = {}
         self.knowledge = []
+        self.kb_hashes = {}      # sha256 -> filename，保证重复上传与官方一样返回 already_uploaded
+        self.kb_uploads = []
         # 根因词表用作"假的语义桥"：真实 Meko 用向量，Mock 用关键词覆盖度近似，
         # 否则中英互译的重复工单在纯词面相似度下永远是 0 分（本项目 10 组重复全是跨语言）。
         self.rc_keywords = {}
@@ -261,6 +267,38 @@ class MockMeko(BaseMeko):
         self.usage["artifact_gets"] += 1
         self._trace("artifact_get", agent, str(content_hash), 20, 0)
         return self.artifacts.get(content_hash)
+
+    def knowledgebase_upload_document(self, path, agent="resolver", uploader=None):
+        """本地模拟官方两步上传：按 SHA-256 去重，重复内容返回 already_uploaded。
+
+        去重语义必须一致，否则"上传 10 份手册"在 mock 下永远成功、
+        在 live 下第二次开始就 silently 不生效，报告里的数字就假了。
+        """
+        import hashlib
+        import os
+        with open(path, "rb") as f:
+            blob = f.read()
+        sha = hashlib.sha256(blob).hexdigest()
+        name = os.path.basename(path)
+        self.usage["kb_uploads"] = self.usage.get("kb_uploads", 0) + 1
+        if sha in self.kb_hashes:
+            self._trace("knowledgebase_upload_document", agent, f"{name} already", 10, 0)
+            return {"file": name, "sha256": sha, "status": "already_uploaded"}
+        self.kb_hashes[sha] = name
+        self.kb_uploads.append({"file": name, "sha256": sha, "size": len(blob)})
+        self.knowledge.append({"id": f"kb_{sha[:8]}", "source": name,
+                               "text": blob.decode("utf-8", "ignore")})
+        self._trace("knowledgebase_upload_document", agent, name, 30, est_tokens(name))
+        return {"file": name, "sha256": sha, "status": "uploaded", "ingest": "indexed"}
+
+    def knowledgebase_document_status(self, content_hash, agent="resolver"):
+        name = self.kb_hashes.get(str(content_hash))
+        return {"content_hash": content_hash, "status": "indexed" if name else "unknown",
+                "filename": name}
+
+    def selflearning_status(self, agent="auditor"):
+        self.usage["selflearning_checks"] = self.usage.get("selflearning_checks", 0) + 1
+        return {"status": "idle", "pending": 0, "cards": len(self.memories)}
 
     def memory_search(self, query, k=5, agent="agent"):
         self.usage["memory_searches"] += 1
@@ -690,6 +728,67 @@ class LiveMeko(BaseMeko):
         if self._conv:
             args["conversation_id"] = self._conv
         return self._call("artifact_get", args, agent)
+
+    # ---------------- 知识库上传（官方两步：要签字 URL → 自己 PUT/POST 字节） ----------------
+    def knowledgebase_upload_document(self, path, agent="resolver", uploader=None):
+        """把一份文档真上传进官方知识库。
+
+        官方流程是两步：先调工具拿 presigned URL（5 分钟有效、按 SHA-256 校验、
+        内容已存在会直接返回 already_uploaded），再由我们自己把字节 POST 过去。
+        所以这里既要有 MCP 调用，也要有 HTTP 上传；两步都留痕，失败能说清是哪一步。
+        """
+        import base64
+        import hashlib
+        import os
+        with open(path, "rb") as f:
+            blob = f.read()
+        sha = hashlib.sha256(blob).hexdigest()
+        args = {
+            "filename": os.path.basename(path),
+            "size": len(blob),
+            "content_hash": sha,
+            "content_head_base64": base64.b64encode(blob[:512]).decode("ascii"),
+            "agent_id": agent,
+        }
+        if self._conv:
+            args["conversation_id"] = self._conv
+        out = self._call("knowledgebase_upload_document", args, agent)
+        out = out if isinstance(out, dict) else {}
+        status = str(out.get("status") or "")
+        if "already_uploaded" in status:
+            return {"file": args["filename"], "sha256": sha, "status": "already_uploaded"}
+
+        url = out.get("upload_url") or out.get("url") or out.get("presigned_url")
+        if not url:
+            return {"file": args["filename"], "sha256": sha,
+                    "status": "no_url", "raw": out}
+
+        fields = out.get("fields") or {}
+        headers = dict(out.get("headers") or {})
+        if uploader is None:
+            def uploader(u, data, hdrs, flds):
+                import requests
+                if flds:                      # S3 风格 multipart：字段在前、文件最后
+                    return requests.post(u, data=flds,
+                                         files={"file": (args["filename"], data)},
+                                         timeout=120).status_code
+                return requests.put(u, data=data, headers=hdrs, timeout=120).status_code
+        code = uploader(url, blob, headers, fields)
+        result = {"file": args["filename"], "sha256": sha, "http": code,
+                  "status": "uploaded" if int(code) in (200, 201, 204) else f"http_{code}"}
+        # 上传完再问一次状态：官方有独立的状态工具，别拿 HTTP 200 当"已入库"
+        try:
+            st = self._call("knowledgebase_document_status",
+                            {"content_hash": sha, "agent_id": agent}, agent)
+            if isinstance(st, dict):
+                result["ingest"] = st.get("status") or st.get("state")
+        except Exception as exc:
+            result["ingest"] = f"unknown: {type(exc).__name__}"
+        return result
+
+    def selflearning_status(self, agent="auditor"):
+        """官方自学习回路的状态查询：用来证明"记忆会被复盘、不是只写不省"。"""
+        return self._call("selflearning_status", {"agent_id": agent}, agent)
 
 
 

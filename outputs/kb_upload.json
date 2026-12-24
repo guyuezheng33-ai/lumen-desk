@@ -1,0 +1,133 @@
+{
+  "mode": "dry-run(mock)",
+  "files": 10,
+  "rows": [
+    {
+      "file": "auth_and_session.md",
+      "sha256": "a2c6d9c4f274e159cfb578ca3c5a9636eb24a3503629990b364a0151f37473c8",
+      "status": "uploaded",
+      "ingest": "indexed"
+    },
+    {
+      "file": "billing_ops.md",
+      "sha256": "ac55f81dcb213573e43cdd56074458b53c479121d0f0a487b8eab04154800218",
+      "status": "uploaded",
+      "ingest": "indexed"
+    },
+    {
+      "file": "escalation_matrix.md",
+      "sha256": "b65af12f577b0779b4cb29a40555e11ab8e0b605bba0965d8fb2f66623662420",
+      "status": "uploaded",
+      "ingest": "indexed"
+    },
+    {
+      "file": "export_and_quota.md",
+      "sha256": "3ec67c25e5be23b57d0da6e1f4ba255eebe84057a6a2e2fbf1d633224922b89e",
+      "status": "uploaded",
+      "ingest": "indexed"
+    },
+    {
+      "file": "invoice_tax.md",
+      "sha256": "bb497773e11206770055be99801719a71d88e7d4f4683922dd8472bec1e0f648",
+      "status": "uploaded",
+      "ingest": "indexed"
+    },
+    {
+      "file": "payment_ops.md",
+      "sha256": "1f484949044be981b8618958778d14c10a75c02847eaf39aad32fa2025cbc585",
+      "status": "uploaded",
+      "ingest": "indexed"
+    },
+    {
+      "file": "permission_model.md",
+      "sha256": "1269f6ac4c76876d7fc59d795cb04b3ddf6122ab799c75ecf5023dcac923cec8",
+      "status": "uploaded",
+      "ingest": "indexed"
+    },
+    {
+      "file": "permissions_and_roles.md",
+      "sha256": "e1385634a4a8fd7aec862600d6e8b351461b3953a03860e5ba03526df74e9a9d",
+      "status": "uploaded",
+      "ingest": "indexed"
+    },
+    {
+      "file": "refund_policy.md",
+      "sha256": "51d0f6aef7fe337bb6ded26a52242b7de5e1aec202bb4ddc94647bd930970190",
+      "status": "uploaded",
+      "ingest": "indexed"
+    },
+    {
+      "file": "shipping_sla.md",
+      "sha256": "06bd8312abb828d8600e70ab3b46a8ee11e9377c50cad812fe65eed10886902d",
+      "status": "uploaded",
+      "ingest": "indexed"
+    }
+  ],
+  "dedup_ok": true,
+  "second_pass": [
+    {
+      "file": "auth_and_session.md",
+      "sha256": "a2c6d9c4f274e159cfb578ca3c5a9636eb24a3503629990b364a0151f37473c8",
+      "status": "already_uploaded"
+    },
+    {
+      "file": "billing_ops.md",
+      "sha256": "ac55f81dcb213573e43cdd56074458b53c479121d0f0a487b8eab04154800218",
+      "status": "already_uploaded"
+    },
+    {
+      "file": "escalation_matrix.md",
+      "sha256": "b65af12f577b0779b4cb29a40555e11ab8e0b605bba0965d8fb2f66623662420",
+      "status": "already_uploaded"
+    },
+    {
+      "file": "export_and_quota.md",
+      "sha256": "3ec67c25e5be23b57d0da6e1f4ba255eebe84057a6a2e2fbf1d633224922b89e",
+      "status": "already_uploaded"
+    },
+    {
+      "file": "invoice_tax.md",
+      "sha256": "bb497773e11206770055be99801719a71d88e7d4f4683922dd8472bec1e0f648",
+      "status": "already_uploaded"
+    },
+    {
+      "file": "payment_ops.md",
+      "sha256": "1f484949044be981b8618958778d14c10a75c02847eaf39aad32fa2025cbc585",
+      "status": "already_uploaded"
+    },
+    {
+      "file": "permission_model.md",
+      "sha256": "1269f6ac4c76876d7fc59d795cb04b3ddf6122ab799c75ecf5023dcac923cec8",
+      "status": "already_uploaded"
+    },
+    {
+      "file": "permissions_and_roles.md",
+      "sha256": "e1385634a4a8fd7aec862600d6e8b351461b3953a03860e5ba03526df74e9a9d",
+      "status": "already_uploaded"
+    },
+    {
+      "file": "refund_policy.md",
+      "sha256": "51d0f6aef7fe337bb6ded26a52242b7de5e1aec202bb4ddc94647bd930970190",
+      "status": "already_uploaded"
+    },
+    {
+      "file": "shipping_sla.md",
+      "sha256": "06bd8312abb828d8600e70ab3b46a8ee11e9377c50cad812fe65eed10886902d",
+      "status": "already_uploaded"
+    }
+  ],
+  "usage": {
+    "turns": 0,
+    "context_searches": 0,
+    "memory_searches": 0,
+    "kb_searches": 0,
+    "memory_adds": 0,
+    "memory_updates": 0,
+    "memory_promotions": 0,
+    "artifact_gets": 0,
+    "kb_uploads": 20,
+    "selflearning_checks": 0,
+    "tokens_in": 0,
+    "tokens_out": 0
+  }
+}

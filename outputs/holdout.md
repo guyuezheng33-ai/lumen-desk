@@ -35,15 +35,15 @@
 |---|---|---|---|---|---|---|---|---|---|
 | TCK-103 | zh | AUTH_TOKEN_CACHE_STALE | 1,199 | 1,325 | 7 | 7 | 2.0 | 2.0 | — |
 | TCK-105 | zh | AUTH_TOKEN_CACHE_STALE | 1,191 | 1,317 | 7 | 7 | 2.0 | 2.0 | — |
-| TCK-113 | zh | SHIP_TRACKING_STALE | 842 | 972 | 7 | 4 | 2.0 | 2.0 | mem_b2f42c82 |
-| TCK-116 | en | SHIP_TRACKING_STALE | 1,060 | 1,190 | 7 | 4 | 2.0 | 2.0 | mem_5edde045 |
-| TCK-119 | en | REFUND_WINDOW_POLICY | 1,026 | 1,150 | 7 | 4 | 2.0 | 2.0 | mem_4cb443c7 |
-| TCK-122 | zh | REFUND_WINDOW_POLICY | 989 | 1,110 | 7 | 4 | 2.0 | 2.0 | mem_4cb443c7 |
-| TCK-127 | en | SUB_RENEWAL_GRACE | 1,056 | 1,147 | 7 | 5 | 0.0 | 2.0 | mem_0a1d7ddf |
-| TCK-129 | en | SUB_RENEWAL_GRACE | 1,066 | 1,166 | 7 | 4 | 2.0 | 2.0 | mem_0a1d7ddf |
-| TCK-139 | en | PERM_ROLE_SYNC_DELAY | 1,047 | 1,151 | 7 | 4 | 2.0 | 2.0 | mem_1e32b24b |
-| TCK-141 | en | PERM_ROLE_SYNC_DELAY | 1,039 | 1,143 | 7 | 5 | 2.0 | 2.0 | mem_1e32b24b |
-| TCK-143 | en | EXPORT_ROW_LIMIT_SILENT | 1,185 | 1,286 | 7 | 4 | 2.0 | 2.0 | mem_c6529f69 |
+| TCK-113 | zh | SHIP_TRACKING_STALE | 842 | 972 | 7 | 4 | 2.0 | 2.0 | mem_22d9a47b |
+| TCK-116 | en | SHIP_TRACKING_STALE | 1,060 | 1,190 | 7 | 4 | 2.0 | 2.0 | mem_f3a4276c |
+| TCK-119 | en | REFUND_WINDOW_POLICY | 1,026 | 1,150 | 7 | 4 | 2.0 | 2.0 | mem_77e34d73 |
+| TCK-122 | zh | REFUND_WINDOW_POLICY | 989 | 1,110 | 7 | 4 | 2.0 | 2.0 | mem_77e34d73 |
+| TCK-127 | en | SUB_RENEWAL_GRACE | 1,056 | 1,147 | 7 | 5 | 0.0 | 2.0 | mem_24f8c909 |
+| TCK-129 | en | SUB_RENEWAL_GRACE | 1,066 | 1,166 | 7 | 4 | 2.0 | 2.0 | mem_24f8c909 |
+| TCK-139 | en | PERM_ROLE_SYNC_DELAY | 1,047 | 1,151 | 7 | 4 | 2.0 | 2.0 | mem_2406b1c7 |
+| TCK-141 | en | PERM_ROLE_SYNC_DELAY | 1,039 | 1,143 | 7 | 5 | 2.0 | 2.0 | mem_2406b1c7 |
+| TCK-143 | en | EXPORT_ROW_LIMIT_SILENT | 1,185 | 1,286 | 7 | 4 | 2.0 | 2.0 | mem_46880c5a |
 | TCK-146 | zh | EXPORT_ROW_LIMIT_SILENT | 977 | 1,113 | 7 | 7 | 2.0 | 2.0 | — |
 
 ## 防泄漏自检（这条不过，上面所有数字都作废）
