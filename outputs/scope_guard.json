@@ -1,0 +1,75 @@
+{
+  "inv_scope_holds": true,
+  "cases": 8,
+  "leaks": 0,
+  "by_id_denied": 2,
+  "control_leaks": 1,
+  "scopes": {
+    "tenant": "mem_accef1dc",
+    "fleet": "mem_ee285bd2",
+    "agent": "mem_4c49cb35"
+  },
+  "rows": [
+    {
+      "path": "search",
+      "reader": "triage",
+      "returned": [
+        "mem_ee285bd2"
+      ],
+      "leaked": false
+    },
+    {
+      "path": "search",
+      "reader": "resolver",
+      "returned": [
+        "mem_ee285bd2"
+      ],
+      "leaked": false
+    },
+    {
+      "path": "search",
+      "reader": "specialist",
+      "returned": [
+        "mem_ee285bd2",
+        "mem_4c49cb35"
+      ],
+      "leaked": false
+    },
+    {
+      "path": "search",
+      "reader": "auditor",
+      "returned": [
+        "mem_accef1dc",
+        "mem_ee285bd2",
+        "mem_4c49cb35"
+      ],
+      "leaked": false
+    },
+    {
+      "path": "get_by_id",
+      "reader": "resolver",
+      "card": "mem_accef1dc",
+      "allowed": false,
+      "note": "拒绝"
+    },
+    {
+      "path": "get_by_id",
+      "reader": "auditor",
+      "card": "mem_accef1dc",
+      "allowed": true,
+      "note": "读到（有权）"
+    },
+    {
+      "path": "get_by_id",
+      "reader": "specialist",
+      "card": "mem_accef1dc",
+      "allowed": false,
+      "note": "拒绝"
+    },
+    {
+      "path": "naive_get",
+      "reader": "any",
+      "leaked": true
+    }
+  ]
+}

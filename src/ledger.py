@@ -29,7 +29,7 @@ class MemoryCard:
 
     def __init__(self, ticket_id, agent, symptom, root_cause, steps,
                  evidence_conv, evidence_quote, product_version, invalid_if,
-                 status="proposed", card_id=None):
+                 status="proposed", card_id=None, scope="fleet", owner=None):
         missing = [f for f, v in (("symptom", symptom), ("root_cause", root_cause),
                                   ("steps", steps), ("evidence_quote", evidence_quote),
                                   ("product_version", product_version),
@@ -47,6 +47,12 @@ class MemoryCard:
         self.product_version = product_version
         self.invalid_if = invalid_if
         self.status = status          # proposed | approved | disputed | revoked
+        # 可见作用域（ACL）：agent=只有写它的 agent 能读；fleet=内部所有 agent 能读；
+        # tenant=需要租户级权限（auditor / human-reviewer / librarian）才能读。
+        # 依据：2026 年《Governed Shared Memory for Multi-Agent LLM Systems》把"检索不得越出
+        # 请求者作用域"形式化为 INV-SCOPE，并指出真实系统的泄漏点常在"按 id 直取"那条路上。
+        self.scope = scope
+        self.owner = owner or agent
         self.approvals = []           # [{by, at, note}]
         self.usage = []               # [{decision_id, ticket_id, at}]
         self.revocations = []         # [{at, reason, affected}]
@@ -111,6 +117,7 @@ class MemoryCard:
             "invalid_if": self.invalid_if, "status": self.status,
             "approvals": self.approvals, "usage": self.usage, "revocations": self.revocations,
             "disputes": self.disputes, "links": self.links,
+            "scope": self.scope, "owner": self.owner,
         }
 
 
@@ -198,7 +205,8 @@ class Ledger:
                            evidence_conv=d["evidence"]["conversation_id"],
                            evidence_quote=d["evidence"]["quote"],
                            product_version=d["product_version"], invalid_if=d["invalid_if"],
-                           status=d["status"], card_id=d["id"])
+                           status=d["status"], card_id=d["id"],
+                           scope=d.get("scope", "fleet"), owner=d.get("owner"))
             c.created_at = d.get("created_at", c.created_at)
             c.approvals = d.get("approvals", [])
             c.usage = d.get("usage", [])
@@ -207,6 +215,39 @@ class Ledger:
             c.links = d.get("links", [])
             self.cards[c.id] = c
         return self
+
+    # ---- 读作用域（INV-SCOPE） ----
+    LINE_ROLES = {"triage", "resolver", "specialist"}      # 一线 agent
+    TENANT_ROLES = {"auditor", "human-reviewer", "librarian"}  # 有租户级读权限
+
+    def can_read(self, card, reader="triage"):
+        """这张卡该不该给这个身份的 agent 看。
+
+        检索路径与"按 id 直取"路径都必须走这里：文献里被利用的泄漏点正是
+        检索做了过滤、而按 id 取的那条路没做过滤。
+        """
+        if card is None:
+            return False
+        scope = getattr(card, "scope", "fleet") or "fleet"
+        if scope == "tenant":
+            return reader in self.TENANT_ROLES
+        if scope == "agent":
+            return reader == getattr(card, "owner", card.agent) or reader in self.TENANT_ROLES
+        return True                                        # fleet：内部所有 agent 可见
+
+    def visible(self, cards, reader="triage"):
+        return [c for c in cards if self.can_read(c, reader)]
+
+    def get_as(self, card_id, reader="triage"):
+        """按 id 直取——和 get() 的区别就是这里会拒绝越权读，供业务路径统一使用。"""
+        card = self.cards.get(card_id)
+        if card is None:
+            raise KeyError(f"账本里没有这张卡: {card_id}")
+        if not self.can_read(card, reader):
+            raise PermissionError(
+                f"{reader} 无权读取 {card_id}（scope={getattr(card, 'scope', 'fleet')}，"
+                f"owner={getattr(card, 'owner', '')}）")
+        return card
 
     def find(self, ticket_id, root_cause):
         """幂等查找：官方 memory_add 不去重，重复写入由账本层挡住。

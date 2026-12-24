@@ -185,6 +185,9 @@ class Pipeline:
                 card = self.ledger.get(m["id"])
                 if card is None:
                     continue
+                # INV-SCOPE：检索结果先过读作用域，越权的卡连"候选"都不进
+                if not self.ledger.can_read(card, "resolver"):
+                    continue
                 # 低分的也留作"扩散种子"：它们自己不够格被复用，但可能是通向兄弟卡的入口。
                 # 这正是链接要解决的问题——检索按字面算分，跨语言/跨版本的兄弟卡常常落在门槛下。
                 if score < REUSE_FLOOR:
@@ -254,7 +257,7 @@ class Pipeline:
         # 这一步也顺手验证了 artifacts 不是只写不读（官方 30% 里 artifacts 的一半就在"读回"）。
         if reused is not None and arm == "meko_gate":
             h = self._artifact_hash.get(reused.id)
-            if h:
+            if h and self.ledger.can_read(reused, "resolver"):   # 按 id 取卷宗同样受作用域约束
                 try:
                     self._dossier_seen = self.meko.artifact_get(h, agent="resolver")
                 except Exception as exc:

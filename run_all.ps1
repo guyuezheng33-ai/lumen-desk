@@ -47,8 +47,11 @@ Write-Host "=== 6/12 覆盖率独立复算（用词表重判 runs.csv，必须 0
 python scripts\rescore_coverage.py
 if ($LASTEXITCODE -ne 0) { throw "覆盖率复算出现不一致，评分口径不可信，已中止" }
 
-Write-Host "=== 7/12 七类记忆事故注入 ===" -ForegroundColor Cyan
+Write-Host "=== 7/12 七类记忆事故注入 + 读作用域（INV-SCOPE）===" -ForegroundColor Cyan
 python scripts\run_faults.py --llm $Llm
+if ($LASTEXITCODE -ne 0) { throw "事故注入未全通过" }
+python scripts\scope_guard.py
+if ($LASTEXITCODE -ne 0) { throw "读作用域（INV-SCOPE）未成立：存在越权读取" }
 
 Write-Host "=== 8/12 MemoryBench-CS 排行榜 + 工程附录页 ===" -ForegroundColor Cyan
 python scripts\run_benchmark.py --runs $Runs --llm $Llm

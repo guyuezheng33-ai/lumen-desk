@@ -363,6 +363,21 @@ python scripts/sql_join.py --engine both \
 `tests/test_tool_coverage.py` 盯着不许与代码脱节：代码里登记的工具必须出现在表里，
 “已接进业务路径”那批不许被挪进“不接”一节。
 
+### 5.7.5 第四条权限边：读作用域（INV-SCOPE）
+
+写记忆、冲销、审批是三条边，**读**是第四条，而它最容易被漏。2026 年的多 agent 记忆治理研究把
+“一次检索返回的每条记忆，都必须是发起者有权查看的”写成不变量 INV-SCOPE，并指出真实系统的泄漏点
+常常在“检索做了过滤、按 id 直取那条路没做过滤”。
+
+本项目两条路都过同一道闸（`Ledger.can_read`）：检索候选池先过滤，`artifact_get` 取卷宗前再判一次。
+作用域三档：`agent` 只有写它的 agent 与租户级身份可读；`fleet` 内部全可见；`tenant` 只有
+auditor / human-reviewer / librarian 可读。
+
+`python scripts/scope_guard.py` 跑三种读路径 × 四个身份，结果写在
+[`outputs/scope_guard.md`](outputs/scope_guard.md)：**越权返回 0 例、按 id 路径拒绝 2 例**，
+同一份数据用一个“不检查 scope”的对照实现跑，立刻泄漏 1 例——那一行就是最常见的错误写法。
+这道闸也进了 `run_all.ps1` 的第 7 步：不成立就中止，不允许带着越权读取出报告。
+
 
 ---
 
