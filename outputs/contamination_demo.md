@@ -20,12 +20,12 @@
 | 已批准的错误记忆 | 0 |
 | 记忆负债率 | 0.0476 |
 
-冲销对象：`mem_e82e3c75`（工单 TCK-108，声称根因 SUB_RENEWAL_GRACE，真实根因 PAY_CURRENCY_MISMATCH）
+冲销对象：`mem_e222a581`（工单 TCK-108，声称根因 SUB_RENEWAL_GRACE，真实根因 PAY_CURRENCY_MISMATCH）
 
 ```json
 {
-  "card_id": "mem_e82e3c75",
-  "revoked_at": "2026-12-24T15:47:57+00:00",
+  "card_id": "mem_e222a581",
+  "revoked_at": "2026-12-24T16:12:46+00:00",
   "reason": "根因判定错误，经审计发现",
   "contamination_radius": 0,
   "affected_decisions": [],
@@ -44,12 +44,12 @@
 | 已批准的错误记忆 | 1 |
 | 记忆负债率 | 0.0 |
 
-冲销对象：`mem_7ae8913b`（工单 TCK-108，声称根因 SUB_RENEWAL_GRACE，真实根因 PAY_CURRENCY_MISMATCH）
+冲销对象：`mem_03c8b4d2`（工单 TCK-108，声称根因 SUB_RENEWAL_GRACE，真实根因 PAY_CURRENCY_MISMATCH）
 
 ```json
 {
-  "card_id": "mem_7ae8913b",
-  "revoked_at": "2026-12-24T15:47:57+00:00",
+  "card_id": "mem_03c8b4d2",
+  "revoked_at": "2026-12-24T16:12:46+00:00",
   "reason": "根因判定错误，经审计发现",
   "contamination_radius": 5,
   "affected_decisions": [

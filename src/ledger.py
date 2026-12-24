@@ -51,6 +51,9 @@ class MemoryCard:
         self.usage = []               # [{decision_id, ticket_id, at}]
         self.revocations = []         # [{at, reason, affected}]
         self.disputes = []            # [{at, by, against, reason}] 两条互相矛盾的声明
+        # 链接式记忆（A-MEM / Graphiti 的做法）：同根因但不同版本、或不同语言的卡互链。
+        # 单独一张卡只能回答"这单见过没有"；有链接才能回答"这类问题在别的版本/语言里长什么样"。
+        self.links = []
 
     # ---- 生命周期 ----
     def approve(self, by, note="", mode="human", simulated=False):
@@ -107,7 +110,7 @@ class MemoryCard:
             "evidence": self.evidence, "product_version": self.product_version,
             "invalid_if": self.invalid_if, "status": self.status,
             "approvals": self.approvals, "usage": self.usage, "revocations": self.revocations,
-            "disputes": self.disputes,
+            "disputes": self.disputes, "links": self.links,
         }
 
 
@@ -133,7 +136,30 @@ class Ledger:
         if actor not in self.WRITE_ROLES:
             raise PermissionError(f"{actor} 无写记忆权限（需要 {sorted(self.WRITE_ROLES)}）")
         self.cards[card.id] = card
+        self._link(card)
         return card
+
+    def _link(self, card, cap=8):
+        """写入时建链：同根因、但版本或症状表述不同的卡互链（双向、去重、限量）。
+
+        为什么要链接而不是只扩充候选池：客服现场真正难的不是"这单见过没有"，
+        而是"这单在 v2.3 上出现过、现在升到 v2.4 了，上次的做法还成立吗"。
+        链接把这类关系显式写进账本，检索时才能一跳扩散；而且扩散出去的卡
+        仍然要过 G1 证据闸门与版本三态，所以链接只增加"被看见"的机会，不降低"被相信"的门槛。
+        """
+        for other in self.cards.values():
+            if other.id == card.id or other.root_cause != card.root_cause:
+                continue
+            same_wording = other.symptom[:12] == card.symptom[:12]
+            if other.product_version == card.product_version and same_wording:
+                continue
+            if len(card.links) >= cap or len(other.links) >= cap:
+                continue
+            if other.id not in card.links:
+                card.links.append(other.id)
+            if card.id not in other.links:
+                other.links.append(card.id)
+        return card.links
 
     def get(self, card_id):
         return self.cards.get(card_id)
@@ -178,6 +204,7 @@ class Ledger:
             c.usage = d.get("usage", [])
             c.revocations = d.get("revocations", [])
             c.disputes = d.get("disputes", [])
+            c.links = d.get("links", [])
             self.cards[c.id] = c
         return self
 

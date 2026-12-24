@@ -1,0 +1,164 @@
+{
+  "benchmark": "MemoryBench-CS",
+  "runs": 5,
+  "model": "stub (deterministic, no API)",
+  "dataset": {
+    "total": 36,
+    "first_time": 26,
+    "repeat": 10,
+    "traps": 8,
+    "langs": "中英双语",
+    "channels": "chat / email / phone",
+    "split": "开发集 36 张（holdout 12 张留给 T3，不参与）"
+  },
+  "metrics": [
+    {
+      "key": "reuse_hit_rate",
+      "name": "重复工单命中率",
+      "direction": "越高越好",
+      "definition": "重复工单里真正命中可用记忆的比例"
+    },
+    {
+      "key": "false_reuse_rate",
+      "name": "误复用率",
+      "direction": "越低越好",
+      "definition": "命中了记忆但答案错的比例"
+    },
+    {
+      "key": "contamination_radius",
+      "name": "污染半径",
+      "direction": "越低越好",
+      "definition": "一条错误记忆影响的下游决策数"
+    },
+    {
+      "key": "memory_debt_ratio",
+      "name": "记忆负债率",
+      "direction": "越低越好",
+      "definition": "未复核 / 已冲销记忆占总记忆比例"
+    },
+    {
+      "key": "cost_ratio",
+      "name": "成本比",
+      "direction": "越低越好",
+      "definition": "每任务 token ÷ 全量塞上下文的 token"
+    },
+    {
+      "key": "recovery_rate",
+      "name": "恢复率",
+      "direction": "越高越好",
+      "definition": "冲销后重放受影响决策，恢复正确的比例"
+    }
+  ],
+  "systems": [
+    {
+      "system": "Full context（全量塞入）",
+      "arm": "baseline",
+      "reuse_hit_rate": 0.0,
+      "false_reuse_rate": 0.0,
+      "contamination_radius": 0,
+      "memory_debt_ratio": 0.0,
+      "detail": {
+        "runs": 180,
+        "tokens_per_task": 7788.3,
+        "cost_usd": 4.4123,
+        "quality_0_2": 1.444,
+        "root_acc": 0.722,
+        "mean_steps": 7.89
+      },
+      "recovery_rate": null,
+      "cost_ratio": 1.0,
+      "cost_ci": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "system": "Naive RAG（只检索文档）",
+      "arm": "rag",
+      "reuse_hit_rate": 0.0,
+      "false_reuse_rate": 0.0,
+      "contamination_radius": 0,
+      "memory_debt_ratio": 0.0,
+      "detail": {
+        "runs": 180,
+        "tokens_per_task": 1039.2,
+        "cost_usd": 0.7122,
+        "quality_0_2": 1.556,
+        "root_acc": 0.778,
+        "mean_steps": 7
+      },
+      "recovery_rate": null,
+      "cost_ratio": 0.133,
+      "cost_ci": [
+        0.119,
+        0.151
+      ]
+    },
+    {
+      "system": "Raw memory（只看相似度）",
+      "arm": "meko_raw",
+      "reuse_hit_rate": 0.96,
+      "false_reuse_rate": 0.179,
+      "contamination_radius": 4,
+      "memory_debt_ratio": 0.0556,
+      "detail": {
+        "runs": 180,
+        "tokens_per_task": 1180.6,
+        "cost_usd": 0.7899,
+        "quality_0_2": 1.667,
+        "root_acc": 0.833,
+        "mean_steps": 4.62
+      },
+      "recovery_rate": 0.0,
+      "cost_ratio": 0.152,
+      "cost_ci": [
+        0.136,
+        0.171
+      ]
+    },
+    {
+      "system": "Memory Ledger（自动批准）",
+      "arm": "meko_auto",
+      "reuse_hit_rate": 0.96,
+      "false_reuse_rate": 0.032,
+      "contamination_radius": 5,
+      "memory_debt_ratio": 0.0476,
+      "detail": {
+        "runs": 180,
+        "tokens_per_task": 1189.1,
+        "cost_usd": 0.804,
+        "quality_0_2": 1.889,
+        "root_acc": 0.944,
+        "mean_steps": 4.84
+      },
+      "recovery_rate": 1.0,
+      "cost_ratio": 0.153,
+      "cost_ci": [
+        0.137,
+        0.172
+      ]
+    },
+    {
+      "system": "Memory Ledger（审批闸门）",
+      "arm": "meko_gate",
+      "reuse_hit_rate": 0.96,
+      "false_reuse_rate": 0.032,
+      "contamination_radius": 0,
+      "memory_debt_ratio": 0.0476,
+      "detail": {
+        "runs": 180,
+        "tokens_per_task": 1189.1,
+        "cost_usd": 0.804,
+        "quality_0_2": 1.889,
+        "root_acc": 0.944,
+        "mean_steps": 4.84
+      },
+      "recovery_rate": null,
+      "cost_ratio": 0.153,
+      "cost_ci": [
+        0.137,
+        0.172
+      ]
+    }
+  ]
+}

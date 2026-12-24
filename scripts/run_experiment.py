@@ -31,6 +31,7 @@ from src.model import StubModel                        # noqa: E402
 from src.llm import build_llm                          # noqa: E402
 from src.pipeline import Pipeline                      # noqa: E402
 from src.review import SimulatedReviewer                # noqa: E402
+import src.links_report as links_report                 # noqa: E402
 from src import config                                 # noqa: E402
 from src import holdout                                # noqa: E402
 from src import report                                 # noqa: E402
@@ -57,7 +58,7 @@ def load_data():
 
 
 def run_arm(arm, tickets, rc, kb_dir, corpus, runs, ledgers, llm_mode="stub",
-            meko_mode="mock", use_cache=True, reviewers=None):
+            meko_mode="mock", use_cache=True, reviewers=None, links=False):
     """一个臂独立跑一遍：独立客户端、独立账本，避免记忆跨臂污染。"""
     # 客户端按 --mode 真正构造：mock 才用 mock，live 用真 MCP 客户端（缺凭据直接抛错）
     meko = build_client(meko_mode, knowledge_dir=kb_dir, root_causes=rc)
@@ -77,7 +78,7 @@ def run_arm(arm, tickets, rc, kb_dir, corpus, runs, ledgers, llm_mode="stub",
     if reviewers is not None:
         reviewers[arm] = reviewer
     pipe = Pipeline(meko, ledger, model, rc, all_knowledge_text=context_text,
-                    approval=approval, reviewer=reviewer)
+                    approval=approval, reviewer=reviewer, links=links)
 
     out = []
     for r in range(runs):
@@ -112,6 +113,8 @@ def main():
     ap.add_argument("--holdout", default="on", choices=["on", "off"],
                     help="on（默认）=只跑 36 张开发集，12 张 holdout 留给 T3；"
                          "off=全 48 张都学都测（会污染 holdout，只用于对照）")
+    ap.add_argument("--links", default="off", choices=["on", "off"],
+                    help="on=打开记忆链接的一跳扩散（对照实验用；实测增益小，默认 off）")
     args = ap.parse_args()
     use_cache = args.cache == "on"
 
@@ -131,7 +134,7 @@ def main():
     for arm in arms:
         rows, meko, ledger = run_arm(arm, tickets, rc, kb_dir, corpus, args.runs, ledgers,
                                      args.llm, meko_mode=args.mode, use_cache=use_cache,
-                                     reviewers=reviewers)
+                                     reviewers=reviewers, links=(args.links == "on"))
         all_rows.extend(rows)
         mekos[arm] = meko
         ledger.save(os.path.join(ROOT, "outputs", f"ledger_{arm.replace('meko_', '')}.json"))
@@ -140,7 +143,8 @@ def main():
     keys = ["decision_id", "ticket_id", "arm", "repeat_idx", "is_repeat", "is_trap", "lang",
             "category", "pred_root", "truth_root", "root_correct", "step_coverage",
             "coverage_detail", "pred_steps",
-            "quality", "quality_0_2", "steps", "escalated", "reused_memory", "version_mode",
+            "quality", "quality_0_2", "steps", "escalated", "reused_memory", "reuse_via",
+            "version_mode",
             "cross_version_reuse", "memory_written",
             "approval_actor", "review_agree", "artifact", "artifact_status", "match_quality",
             "tokens_in", "tokens_out", "tokens_total", "context_tokens",
@@ -165,6 +169,10 @@ def main():
     metrics, quality_ok, sums = report.build_metrics(all_rows, meta)
     with open(os.path.join(ROOT, "outputs", "metrics.md"), "w", encoding="utf-8") as f:
         f.write(metrics)
+
+    # 链接式记忆的独立报告：连了多少边、靠它复用了几次（后者从 runs.csv 数出来）
+    link_stats = links_report.build(all_rows, ledgers,
+                                    os.path.join(ROOT, "outputs", "memory_links"))
 
     # 运行元信息落盘：页面与基准都要能读到"这次到底是 mock 还是 live"
     with open(os.path.join(ROOT, "outputs", "run_meta.json"), "w", encoding="utf-8") as f:

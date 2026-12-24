@@ -31,13 +31,17 @@ def visible_ticket(ticket):
 
 class Pipeline:
     def __init__(self, meko, ledger, model, root_causes, all_knowledge_text="", approval="gate",
-                 reviewer=None, allow_writes=True):
+                 reviewer=None, allow_writes=True, links=False):
         self.meko = meko
         self.ledger = ledger
         self.model = model
         self.rc = root_causes
         self.corpus = all_knowledge_text
         self.approval = approval      # gate | auto
+        # 链接一跳扩散：默认关闭。实测在这份数据上只多捞回 2 张真重复单（151→155 次复用、
+        # 步数 4.91→4.84、误复用 3.3%→3.2%），增益小于维护成本，所以做成开关而不是默认路径；
+        # 打开方式 `python scripts/run_experiment.py --links on`，对照数据在 outputs/links_ablation/。
+        self.links_enabled = bool(links)
         # reviewer 是"人"的位置：一个可调用对象，签名 (card, ticket, agree, second) -> (approve, note)。
         # 不传就没人批准，卡只能停在 proposed —— 审批不再是"两个模型说一致"就自动完成。
         self.reviewer = reviewer
@@ -51,6 +55,8 @@ class Pipeline:
         # 账本卡 id -> 卷宗在共享上下文里的内容 hash（复用时要取回来核对证据）
         self._artifact_hash = {}
         self._dossier_seen = None
+        # 通过"链接一跳扩散"才复用到的次数：用来证明链接真的在起作用，而不只是账本里多个字段
+        self.link_reuse = 0
         # 治理动作的异常不吞、也不炸：记在这里，报告可查（例如 promote 无权限）
         self.notes = []
 
@@ -105,6 +111,29 @@ class Pipeline:
             return False
 
     # ------------------------------------------------------------------
+    def _expand_by_links(self, ticket, candidates, category):
+        """从候选卡的链接里找一跳兄弟卡；命中返回 (card, version_mode)。
+
+        单独成方法是为了能直接测：扩散规则本身比它挂在哪一行重要得多。
+        """
+        seen = {c.id for c in candidates}
+        for card in candidates:
+            for lid in getattr(card, "links", []) or []:
+                if lid in seen:
+                    continue
+                sib = self.ledger.get(lid)
+                if sib is None:
+                    continue
+                seen.add(lid)
+                vm = sib.version_match(ticket["product_version"])
+                if vm == "blocked":              # 跨主版本一律不放行，链接也不能越过这条
+                    continue
+                need = 2 if vm == "cross_minor" else 1
+                if self._evidence_agrees(ticket, sib, category, min_signals=need):
+                    self.link_reuse += 1
+                    return sib, vm
+        return None
+
     def _evidence_agrees(self, ticket, card, category, min_signals=1):
         """G1 证据闸门 —— deterministic, recomputable, no model self-report.
 
@@ -143,6 +172,7 @@ class Pipeline:
         reused = None
         match_quality = "n/a"
         candidates = []          # governance arms: collect first, decide after tuning
+        seeds = []               # 低于复用门槛的检索命中：只当扩散入口，不当复用对象
         raw_pick = None          # ungoverned arm: first hit wins, no checks
 
         # ---------- 检索（只有 Meko 臂做） ----------
@@ -152,10 +182,15 @@ class Pipeline:
             match_quality = ctx.get("match_quality", "Low")
             # 只认"已批准 + 版本匹配"的记忆
             for score, m in ctx.get("memory", []):
-                if score < REUSE_FLOOR:
-                    continue
                 card = self.ledger.get(m["id"])
-                if card and card.usable_for(ticket["product_version"]):
+                if card is None:
+                    continue
+                # 低分的也留作"扩散种子"：它们自己不够格被复用，但可能是通向兄弟卡的入口。
+                # 这正是链接要解决的问题——检索按字面算分，跨语言/跨版本的兄弟卡常常落在门槛下。
+                if score < REUSE_FLOOR:
+                    seeds.append(card)
+                    continue
+                if card.usable_for(ticket["product_version"]):
                     candidates.append(card)
         elif arm == "meko_raw":
             # 对照组：只按相似度取最近一条记忆，不看审批、不看版本、不去重。
@@ -189,6 +224,7 @@ class Pipeline:
 
         # ---------- 决定是否复用 ----------
         version_mode = None
+        reuse_via = "none"        # direct | link | raw
         if arm in ("meko_gate", "meko_auto"):
             for card in candidates:
                 vm = card.version_match(ticket["product_version"])
@@ -197,11 +233,22 @@ class Pipeline:
                 if self._evidence_agrees(ticket, card, category, min_signals=need):
                     reused = card
                     version_mode = vm
+                    reuse_via = "direct"
                     break
+
+            # 一跳扩散：直接命不中时，顺着账本里的链接看同根因的兄弟卡（别的版本 / 别的语言）。
+            # 关键：扩散出去的卡照样要过 G1 证据闸门与版本三态，链接只增加"被看见"的机会，
+            # 不降低"被相信"的门槛——所以陷阱单不会因为多了链接就被放行。
+            if reused is None and self.links_enabled and (candidates or seeds):
+                hit = self._expand_by_links(ticket, candidates + seeds, category)
+                if hit is not None:
+                    reused, version_mode = hit
+                    reuse_via = "link"
         elif arm == "meko_raw":
             reused = raw_pick
             if reused is not None:
                 version_mode = reused.version_match(ticket["product_version"])
+                reuse_via = "raw"
 
         # 复用前先把卷宗从共享上下文取回来：复用的是"有据可查的证据"，不是一条裸文本。
         # 这一步也顺手验证了 artifacts 不是只写不读（官方 30% 里 artifacts 的一半就在"读回"）。
@@ -416,6 +463,7 @@ class Pipeline:
             "steps": steps,
             "escalated": int(escalated),
             "reused_memory": reused.id if reused else None,
+            "reuse_via": reuse_via,
             "version_mode": version_mode or "none",
             "cross_version_reuse": int(version_mode == "cross_minor"),
             "memory_written": card_id,

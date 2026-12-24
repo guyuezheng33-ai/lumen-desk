@@ -1,0 +1,29 @@
+{
+  "baseline": {
+    "cards": 0,
+    "cards_with_links": 0,
+    "avg_links_per_card": 0.0,
+    "reused_decisions": 0,
+    "reused_via_link": 0,
+    "link_share_of_reuse": 0.0,
+    "link_decisions": []
+  },
+  "meko_gate": {
+    "cards": 21,
+    "cards_with_links": 10,
+    "avg_links_per_card": 0.76,
+    "reused_decisions": 151,
+    "reused_via_link": 0,
+    "link_share_of_reuse": 0.0,
+    "link_decisions": []
+  },
+  "meko_auto": {
+    "cards": 21,
+    "cards_with_links": 10,
+    "avg_links_per_card": 0.76,
+    "reused_decisions": 151,
+    "reused_via_link": 0,
+    "link_share_of_reuse": 0.0,
+    "link_decisions": []
+  }
+}
